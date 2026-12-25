@@ -1,33 +1,165 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Surya K | Software Engineer Portfolio</title>
-  <link rel="icon" href="./Assets/ProfilePic.jpeg">
-  
-  <!-- Fonts load without blocking the first paint. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;600;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet"></noscript>
-  
-  <!-- Libraries -->
-  <link rel="stylesheet" href="./tailwind.generated.css">
-  <link rel="stylesheet" href="./style.css">
-  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
-  
-  <!-- Local production libraries avoid runtime JSX compilation and extra CDN lookups. -->
-  <link rel="preload" as="script" href="./Assets/vendor/three.min.js">
-  <script defer src="./Assets/vendor/react.production.min.js"></script>
-  <script defer src="./Assets/vendor/react-dom.production.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surya K — Full-stack software engineer</title>
+<link rel="stylesheet" href="depth.css">
+<link rel="preload" as="image" href="Assets/Surya-hero.png">
+<meta name="description" content="Surya K is a full-stack software engineer building payroll, ERP and mobile apps.">
+<script defer src="Assets/studio-assets.js"></script>
+<script defer src="Assets/studio.js"></script>
 </head>
-<body class="bg-[#030303] text-white">
-  
-  <canvas id="canvas3d"></canvas>
-  <div id="root"></div>
+<body class="opening">
 
-  <script defer src="./app.js"></script>
+<header>
+  <a href="#intro" class="logo" aria-label="Surya K home">Surya<span>.</span></a>
+  <nav><a href="#experience">Experience</a><a href="#work">Projects</a><a href="#education">About</a></nav>
+  <a class="talk" href="#contact">Get in touch ↗</a>
+</header>
+<div class="visual">
+<div class="portrait"><img src="Assets/Surya-hero.png" alt="Surya K"></div>
+<div class="stage"><canvas aria-hidden="true"></canvas><div class="shade"></div></div>
+<img id="fallback" alt="">
+</div>
+<canvas class="crawl" hidden aria-hidden="true"></canvas>
+<div class="veil"></div>
+<div class="reel" aria-hidden="true"></div>
+<main>
+  <section id="intro">
+    <div class="copy">
+      <small>Full-stack software engineer</small>
+      <h1>Surya K<span>.</span></h1>
+      <p>I build payroll and HR software at Ideal Tech Labs. Outside work, I experiment with AI, web apps and games.</p>
+      <a class="cta" href="#work"><svg viewBox="0 0 16 16" width="15" fill="currentColor"><path d="M3 1L15 8L3 15Z"/></svg> Explore my work</a>
+      <a class="resume" href="Assets/SuryaK_Resume_Updated.pdf" target="_blank">Résumé ↗</a>
+    </div>
+  </section>
+  <section id="experience">
+    <div class="copy">
+      <small>Ideal Tech Labs · 2026 – Present</small>
+      <h2>Enterprise <br>software<span>.</span></h2>
+      <p>At Ideal Tech Labs, I work across ERP, payroll and mobile apps. My projects connect the hours people log and the expenses they submit to the reports their teams use.</p>
+      <a class="cta" href="Assets/SuryaK_Resume_Updated.pdf" target="_blank">View résumé <b>↗</b></a>
+    </div>
+    
+  </section>
+  <section id="stack">
+    <div class="copy">
+      <small>Tools I use</small>
+      <h2>My toolkit<span>.</span></h2>
+      <p>I use Angular and React for the interface, Node.js for APIs and MongoDB for data. For mobile apps, I work with Flutter.</p>
+      <a class="cta" href="#work">See projects <b>↓</b></a> <button class="resume" id="replay">↻ Replay code</button>
+    </div>
+    
+  </section>
+  <section id="work" class="project">
+    <div class="copy">
+      <small>01 / AG · ERP & reporting</small>
+      <h2>Accounts Guru<span>.</span></h2>
+      <p>An ERP that teams at Ideal Tech Labs use to run projects, people and accounts. I build its reports and screens.</p>
+      <ol class="features">
+        <li><button>Project dashboard</button><div><p>Budget, spend, hours and profit for one project, on a single page.</p></div></li>
+        <li><button>Resource planning</button><div><p>Who is planned, busy or on leave across the year, grouped by manager.</p></div></li>
+        <li><button>Timesheets</button><div><p>A month of logged work, coloured by status, with leave and holidays.</p></div></li>
+        <li><button>Biometric entries</button><div><p>Punches turned into in and out times, hours worked and attendance.</p></div></li>
+        <li><button>Performance reviews</button><div><p>Review cycles from self review to final rating, with a due date for each person.</p></div></li>
+        <li><button>Invoices</button><div><p>Draft, overdue and paid invoices in one list, with tax columns and export.</p></div></li>
+        <li><button>Template Studio</button><div><p>A visual editor for invoices and letters, with live data fields and PDF export.</p></div></li>
+      </ol>
+      <button class="cta inspect" data-alt="Accounts Guru">View screen <b>↗</b></button><span class="hint">Drag to look around</span>
+    </div>
+  </section>
+  <section id="payroll" class="project">
+    <div class="copy">
+      <small>02 / Multi-tenant HR & payroll</small>
+      <h2>Payroll<span>.</span></h2>
+      <p>I worked on the monthly payroll run, from salary components and attendance to payslips.</p>
+      <ol class="features">
+        <li><button>Payroll cycle</button><div><p>Every stage of the month, from attendance to filing, with its owner and progress.</p></div></li>
+        <li><button>Checks before approval</button><div><p>Flags large pay changes, leavers and missing salaries before anything is locked.</p></div></li>
+        <li><button>Payslips</button><div><p>Generates payslips for the whole month, with amounts hidden until they are needed.</p></div></li>
+        <li><button>Bank reconciliation</button><div><p>Matches the bank statement to the salaries paid and marks what differs.</p></div></li>
+      </ol>
+      <button class="cta inspect" data-alt="Payroll">View screen <b>↗</b></button><span class="hint">Drag to look around</span>
+    </div>
+  </section>
+  <section id="ag-mobile" class="project">
+    <div class="copy">
+      <small>03 / Flutter · Timesheets & expenses</small>
+      <h2>AG APK<span>.</span></h2>
+      <p>I built the mobile side of AG, so people can log hours and claim expenses from their phone.</p>
+      <ol class="features">
+        <li><button>Timesheet</button><div><p>The day’s tasks on a timeline, with the gaps and total hours in view.</p></div></li>
+        <li><button>New entry</button><div><p>Log a task with its dates, times and duration, with optional location sharing.</p></div></li>
+        <li><button>Receipts that fill themselves in</button><div><p>Gemini OCR reads the amount and currency from a photo of the bill and suggests the expense type.</p></div></li>
+        <li><button>Batch claims</button><div><p>Add several bills at once and set their account and payment method together.</p></div></li>
+      </ol>
+      <button class="cta inspect" data-alt="AG APK">View screen <b>↗</b></button><span class="hint">Drag to look around</span>
+    </div>
+  </section>
+  <section id="lab">
+    <div class="copy">
+      <small>Personal projects</small>
+      <h2>Playground<span>.</span></h2>
+      <p>Outside work, I build web apps, browser tools and games. The handheld works, so have a go.</p>
+      <div class="play"><button class="cta" id="play" disabled>▶ Play Snake</button><span id="score" aria-live="polite"></span></div>
+      <div class="pad" hidden><button data-turn="up" aria-label="Up">↑</button><button data-turn="left" aria-label="Left">←</button><button data-turn="down" aria-label="Down">↓</button><button data-turn="right" aria-label="Right">→</button></div>
+      <div class="links"><a target="_blank" href="https://wellmindcounseling.netlify.app/">WellMind ↗</a><a target="_blank" href="https://nexusaichat.netlify.app/">Nexus AI ↗</a><a target="_blank" href="https://flavorfinder.netlify.app/">Flavor Finder ↗</a><a target="_blank" href="https://retrosnake01.netlify.app/">Retro Snake ↗</a><a target="_blank" href="https://mememaster01.netlify.app/">Meme Master ↗</a><a target="_blank" href="https://qrgenpro.netlify.app/">QR Gen Pro ↗</a><a target="_blank" href="https://fooddelight01.netlify.app/">Food Delight ↗</a></div>
+    </div>
+    
+  </section>
+  <section id="education">
+    <div class="journey">
+      <svg viewBox="0 0 864 810" aria-hidden="true">
+        <defs>
+          <linearGradient id="trail" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3b6dff" stop-opacity="0"/><stop offset=".22" stop-color="#3b6dff"/><stop offset=".8" stop-color="#a9c6ff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <radialGradient id="halo"><stop offset="0" stop-color="#2f63ff" stop-opacity=".5"/><stop offset="1" stop-color="#2f63ff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="490" cy="330" rx="400" ry="370" fill="url(#halo)"/>
+        <path class="bloom" pathLength="1" d="M-20 800C40 640 60 560 150 500S130 300 210 236S560 330 690 190S820 60 890 10"/>
+        <path pathLength="1" d="M-20 800C40 640 60 560 150 500S130 300 210 236S560 330 690 190S820 60 890 10"/>
+      </svg>
+      <img src="Assets/Surya-cutout.webp" alt="Surya K in a black shirt">
+      <ol>
+        <li style="--x:17.4%;--y:61.7%"><b>2024–25</b>Full-stack course, GUVI</li>
+        <li style="--x:24.3%;--y:29.1%"><b>Sep 2025</b>Intern, Ideal Tech Labs</li>
+        <li style="--x:79.9%;--y:23.5%"><b>Jan 2026</b>Software engineer</li>
+      </ol>
+    </div>
+    <div class="copy">
+      <small>About me</small>
+      <h2>My path<span>.</span></h2>
+      <p>I started with a full-stack course, then joined Ideal Tech Labs as an intern and built tools for biometric attendance. Four months later, I became a software engineer there.</p>
+      <div class="fan"><button data-cert="0" aria-label="Full-stack development certificate" style="--i:0"><img src="Assets/certificates/FullStack.webp" alt="" loading="lazy"></button><button data-cert="1" aria-label="HTML, CSS and Tailwind certificate" style="--i:1"><img src="Assets/certificates/Frontend.webp" alt="" loading="lazy"></button><button data-cert="2" aria-label="JavaScript basics certificate" style="--i:2"><img src="Assets/certificates/JS_Basics.webp" alt="" loading="lazy"></button><button data-cert="3" aria-label="Advanced JavaScript certificate" style="--i:3"><img src="Assets/certificates/JS_Advanced.webp" alt="" loading="lazy"></button><button data-cert="4" aria-label="React certificate" style="--i:4"><img src="Assets/certificates/React.webp" alt="" loading="lazy"></button><button data-cert="5" aria-label="Node.js certificate" style="--i:5"><img src="Assets/certificates/Node.webp" alt="" loading="lazy"></button><button data-cert="6" aria-label="Databases certificate" style="--i:6"><img src="Assets/certificates/Database.webp" alt="" loading="lazy"></button><button data-cert="7" aria-label="TypeScript certificate" style="--i:7"><img src="Assets/certificates/TypeScript.webp" alt="" loading="lazy"></button></div>
+      <button class="cta" data-cert="0">View all 8 certificates <b>↗</b></button>
+    </div>
+    
+  </section>
+  <section id="contact">
+    <div class="copy">
+      <small>Get in touch</small>
+      <h2>Let's talk<span>.</span></h2>
+      <p>Have a role in mind or a project to discuss?</p>
+      <a class="cta" href="mailto:suryabalaji791@gmail.com">Email me <b>↗</b></a>
+      <div class="social"><a href="https://github.com/Sury002">GitHub ↗</a><a href="https://linkedin.com/in/suryak24">LinkedIn ↗</a></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <a id="next" href="#experience"><span>↓</span><b>Scroll to explore</b></a>
+  <button id="chapters" aria-haspopup="dialog"><i>01</i><span class="meter"></span>09</button>
+  <div class="settings"><button id="motion"></button><button id="menu">Chapters <span>☷</span></button></div>
+</footer>
+<dialog id="chapter-list" aria-label="Portfolio chapters"><div class="dialogTop">Chapters <button aria-label="Close chapters">×</button></div><div class="tiles"></div></dialog>
+<dialog id="viewer" aria-label="Application screenshot">
+  <div class="dialogTop"><span></span><button aria-label="Close screenshot">×</button></div>
+  <a target="_blank"><img alt=""></a>
+  <div class="note">Demo data · Select the image to open it at full size.</div>
+</dialog>
+<dialog id="certificates" aria-label="Certificates">
+  <div class="dialogTop">Certificates · GUVI <button aria-label="Close certificates">×</button></div>
+  <div class="certs"><a target="_blank"><img alt=""></a><ol><li><button data-file="FullStack">Full-stack development<small>Nov 2024 – May 2025</small></button></li><li><button data-file="Frontend">HTML, CSS and Tailwind<small>May 2025</small></button></li><li><button data-file="JS_Basics">JavaScript basics<small>May 2025</small></button></li><li><button data-file="JS_Advanced">Advanced JavaScript<small>May 2025</small></button></li><li><button data-file="React">React<small>May 2025</small></button></li><li><button data-file="Node">Node.js<small>May 2025</small></button></li><li><button data-file="Database">Databases<small>May 2025</small></button></li><li><button data-file="TypeScript">TypeScript<small>Aug 2025</small></button></li></ol></div>
+</dialog>
 </body>
 </html>
