@@ -322,13 +322,13 @@ export async function studio(canvas, assets) {
       const scale = host.getWorldScale(V()).x;
       const w = r.w * d.width * scale, h = r.h * d.height * scale;
       const low = narrow && !full && s.section === 'work'; // the long AG list needs more of a phone's height
-      const room = narrow ? [full ? .96 : .88, full ? .5 : low ? .33 : .4] : s.device === 'phone' ? [.45, full ? .8 : .6] : s.wide ? [.56, .72] : [full ? .54 : .465, .64];
+      const room = narrow ? [full ? .96 : .88, full ? .5 : low ? .33 : .4] : s.device === 'phone' ? [.45, full ? .8 : .6] : s.wide ? [.64, s.wide] : [full ? .54 : .465, .64];
       const distance = Math.max(w / (2 * half * aspect * room[0]), h / (2 * half * room[1])) + (full && !s.wide ? .2 : .12);
       const target = host.localToWorld(d.local(r.x + r.w / 2, r.y + r.h / 2));
       host.getWorldQuaternion(q);
       const k = narrow ? .6 : 1;
       const dir = V(0, 0, 1).applyAxisAngle(RIGHT, -s.pitch * k - orbit.y).applyAxisAngle(UP, s.yaw * k + orbit.x).applyQuaternion(q);
-      return {position: dir.multiplyScalar(distance).add(target), target, shift: narrow ? [0, low ? -.5 : -.42] : [s.wide ? .405 : full || s.device === 'phone' ? .46 : .45, full ? -.02 : 0]};
+      return {position: dir.multiplyScalar(distance).add(target), target, shift: narrow ? [0, low ? -.5 : -.42] : [s.wide ? (s.wide > .75 ? .37 : .4) : full || s.device === 'phone' ? .46 : .45, full ? -.02 : 0]};
     }
     const arrival = fit ** .77;
     switch (s.section) {
@@ -416,10 +416,13 @@ export async function studio(canvas, assets) {
   }
 
   // Compile and upload everything before the first scroll, so nothing hitches on arrival.
-  const FULL = Math.min(devicePixelRatio, 1.75);
-  let ratio = FULL, resting = false, calmSince = 0;
-  for (const t of Object.values(textures)) renderer.initTexture(t);
-  for (const t of Object.values(tiled)) renderer.initTexture(t);
+  const full = () => Math.min(devicePixelRatio, 1.75); // changes with the browser's zoom
+  let ratio = full(), resting = false, calmSince = 0;
+  // One upload per frame, so the page can be scrolled meanwhile.
+  for (const t of [...Object.values(textures), ...Object.values(tiled)]) {
+    renderer.initTexture(t);
+    await new Promise(r => setTimeout(r));
+  }
   renderer.setSize(320, 180, false);
   camera.position.set(0, 3, 16); camera.lookAt(0, 0, 0);
   await renderer.compileAsync(scene, camera); // in the background, so the opening keeps moving
@@ -439,19 +442,18 @@ export async function studio(canvas, assets) {
     game, cells,
     replay() { typedAt = null; drawnTo = 0; },
     resize(w, h) {
-      renderer.setPixelRatio(resting ? FULL : ratio);
+      renderer.setPixelRatio(resting ? full() : Math.min(full(), ratio));
       renderer.setSize(w, h, false);
     },
     // Full sharpness whenever the camera rests, whatever was needed to keep the move smooth.
     settle(moving, now, w, h) {
       if (moving) calmSince = now;
       const rest = now - calmSince > 260;
-      if (rest === resting) return false;
+      if (rest === resting) return;
       resting = rest;
-      if (ratio === FULL) return false;
-      this.resize(w, h);
-      return true;
+      if (ratio < full()) this.resize(w, h);
     },
+    get resting() { return resting; },
     // Lower the resolution of moving shots if the machine cannot keep up.
     measure(dt, w, h) {
       if (resting || dt > 120 || ratio <= .9) return;

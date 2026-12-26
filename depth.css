@@ -31,7 +31,7 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 .portrait:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#04060bed,transparent 25%),linear-gradient(90deg,#02030788,transparent 72%)}
 .stage{transform-origin:0 0;--glint:0;opacity:0;background:#04060b}
 .stage canvas,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
-.shade{opacity:0;background:linear-gradient(90deg,#020409f5 0%,#03050be8 24%,#02040ac4 35%,#02040a38 41%,transparent 45%)}
+.shade{opacity:0;background:linear-gradient(90deg,#020409f5 0%,#03050be8 22%,#02040ac4 31%,#02040a30 37%,transparent 39%)}
 .stage:after{content:"";position:absolute;inset:0;opacity:var(--glint);background:linear-gradient(118deg,#adf4ff55,transparent 28%,#72afff33 46%,transparent 52%),radial-gradient(ellipse at 50% 55%,transparent 37%,#87bfff55 74%,#d5f3ff77)}
 /* Long jumps close and open like an aperture. */
 @property --iris{syntax:'<percentage>';inherits:false;initial-value:130%}
@@ -150,7 +150,7 @@ dialog::backdrop{background:#02040acf;backdrop-filter:blur(13px)}
  .reel h1{position:absolute;margin:0}
  .opening:not(.focusing) .reel h1{visibility:hidden}
  .reel svg{position:absolute;left:0;top:0;width:260px;height:160px;margin:-80px 0 0 -130px;overflow:visible;opacity:0;filter:drop-shadow(0 0 6px #6ea0ff59)}
- .focusing .reel svg{opacity:1;transition:opacity .45s}
+ .focusing .reel svg{opacity:1}
  .opening .portrait{opacity:0}
  .opening:not(.reveal) :is(#intro .copy>:not(h1),header,footer){opacity:0}
  .reveal #intro .copy>:not(h1){animation:lift .8s cubic-bezier(.18,.78,.23,1) both}

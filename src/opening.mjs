@@ -22,7 +22,10 @@ export function opening({reel, name, photo, landing, onLand}) {
   </svg>`;
   const glasses = reel.firstChild, soft = name.cloneNode(true);
   reel.prepend(soft);
-  let path, box, frame, focused = 0, start = 0, done = false;
+  let path, box, frame, focused = 0, start = 0, before = 0, ready = false, done = false, land;
+  const landed = new Promise(r => { land = r; });
+  const picture = photo.querySelector('img');
+  picture.decode().catch(() => {}).then(() => { ready = true; });
 
   function measure() {
     const range = document.createRange();
@@ -60,9 +63,15 @@ export function opening({reel, name, photo, landing, onLand}) {
     name.style.clipPath = photo.style.maskImage = photo.style.opacity = '';
     reel.replaceChildren();
     document.body.classList.remove('opening', 'focusing', 'reveal');
+    land();
   }
   function step(now) {
     if (done) return;
+    // A frame that took too long, or a photo still on its way, holds the glasses rather than skipping them ahead.
+    const gap = now - before;
+    before = now;
+    if (gap > 50) start += gap - 17;
+    else if (!ready && now - start > 900) start += gap;
     const t = now - start, end = landing();
     const sweep = glide(0, 1250, t), fly = glide(980, 1980, t);
     const x = mix(mix(path.from.x, path.to.x, sweep), end.x, fly);
@@ -82,20 +91,16 @@ export function opening({reel, name, photo, landing, onLand}) {
     frame = requestAnimationFrame(step);
   }
   return {
-    finish,
-    // While the studio loads: glasses resting on the first letters.
-    async wait() {
+    finish, measure,
+    async play() {
       await document.fonts.ready;
-      if (done) return;
-      measure();
-      place(path.from.x, path.from.y, path.scale, -5);
-      document.body.classList.add('focusing');
-    },
-    play() {
-      if (done) return;
-      measure();
-      start = performance.now() + 60;
-      frame = requestAnimationFrame(step);
+      if (!done) {
+        measure();
+        document.body.classList.add('focusing');
+        start = before = performance.now();
+        frame = requestAnimationFrame(step);
+      }
+      return landed;
     },
   };
 }

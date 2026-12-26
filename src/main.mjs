@@ -217,7 +217,8 @@ function render(now) {
   }
   journey(pos);
   const moving = flight || progress !== goal || Math.abs(px - x) + Math.abs(py - y) > .001 || orbit.grab || Math.abs(orbit.x) + Math.abs(orbit.y) > .0005;
-  if (moving || (motion && model && contact < 1 && pos > .2 && !still)) schedule();
+  const unsharp = model && contact < 1 && !model.resting; // one last frame at full resolution
+  if (moving || unsharp || (motion && model && contact < 1 && pos > .2 && !still)) schedule();
 }
 
 // ------------------------------------------------------------ getting around
@@ -255,9 +256,9 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.onclick = e => {
 addEventListener('popstate', () => open(location.hash || '#intro'));
 
 function resize() {
-  if (model && root.contains('reveal')) intro.finish();
   const keep = stopNow >= 0 ? progress : null;
   focusPortrait();
+  if (root.contains('focusing')) intro.measure();
   model?.resize(viewW, viewH);
   if (keep !== null && Math.abs(destination() - keep) > .02 && !flight) scrollTo(0, scrollFor(keep));
   schedule();
@@ -364,20 +365,28 @@ const intro = opening({
   },
   onLand: () => root.add('reveal'),
 });
-if (direct || !motion) intro.finish(); else intro.wait();
-const minimum = new Promise(r => setTimeout(r, motion && !direct ? 900 : 0));
+// The glasses set off at once. The studio is downloaded meanwhile, but only built after they land,
+// because building it would freeze them.
+const landed = direct || !motion || scrollY > 4 ? intro.finish() : intro.play();
+const assets = new Promise((done, fail) => {
+  const script = document.createElement('script');
+  Object.assign(script, {src: 'Assets/studio-assets.js', onload: done, onerror: fail});
+  document.head.append(script);
+});
+assets.catch(() => {});
 (async () => {
+  await landed;
   try {
+    await assets;
     model = await studio(live, window.studioAssets);
     window.studioAssets = null;
+    live.animate([{opacity: 0}, {opacity: 1}], 500); // in case someone has already scrolled this far
     handheld(model.game);
     resize();
   } catch (error) {
     console.warn('3D unavailable', error);
     root.add('flat');
   }
-  await minimum;
-  if (!direct && motion && scrollY < 4) intro.play(); else intro.finish();
   schedule();
 })();
 window.portfolio = {scrollFor, stops: STOPS, jump: p => { progress = p; scrollTo(0, scrollFor(p)); schedule(); }, state: () => ({progress, stopNow, playing: model?.game.playing})};

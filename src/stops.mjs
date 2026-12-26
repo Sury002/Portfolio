@@ -3,7 +3,7 @@
 // Fixed shots give a camera position and target. Device shots give the area of the
 // screen to frame, in the units of SCREENS below (not image pixels), and the camera works out the rest.
 //   focus    [x, y, width, height] of the feature
-//   wide     fill more of the view with the whole screen
+//   wide     share of the view's height the whole screen fills; nearly square on, so its text can be read
 //   span     scroll distance to the next stop, in viewport heights
 export const SCREENS = {
   'ag-overview': {width: 2160, height: 1350},
@@ -14,7 +14,7 @@ export const SCREENS = {
   'ag-performance': {width: 2160, height: 1350},
   'ag-invoices': {width: 2160, height: 1350},
   'ag-studio': {width: 2160, height: 1350},
-  payroll: {width: 1440, height: 900},
+  payroll: {width: 1160, height: 725},
   'payroll-approve': {width: 1160, height: 725},
   'payroll-payslips': {width: 1160, height: 725},
   'payroll-bank': {width: 1160, height: 725},
@@ -29,20 +29,20 @@ export const STOPS = [
   {section: 'experience', span: 1.7},
   {section: 'stack', span: 2.1},
 
-  {section: 'work', device: 'laptop', screen: 'ag-projects', yaw: -.3, pitch: .1, span: 1.05},
-  {section: 'work', device: 'laptop', screen: 'ag-overview', wide: true, yaw: .12, pitch: .05, span: .85},
-  {section: 'work', device: 'laptop', screen: 'ag-planning', wide: true, yaw: -.12, pitch: .04, span: .85},
-  {section: 'work', device: 'laptop', screen: 'ag-timesheet', wide: true, yaw: .11, pitch: .06, span: .85},
-  {section: 'work', device: 'laptop', screen: 'ag-biometric', wide: true, yaw: -.12, pitch: .05, span: .85},
-  {section: 'work', device: 'laptop', screen: 'ag-performance', wide: true, yaw: .12, pitch: .04, span: .85},
-  {section: 'work', device: 'laptop', screen: 'ag-invoices', wide: true, yaw: -.11, pitch: .06, span: .85},
-  {section: 'work', device: 'laptop', screen: 'ag-studio', wide: true, yaw: .1, pitch: .04, span: 1.5},
+  {section: 'work', device: 'laptop', screen: 'ag-projects', wide: .72, yaw: -.09, pitch: .03, span: 1.05},
+  {section: 'work', device: 'laptop', screen: 'ag-overview', wide: .78, yaw: .035, pitch: .015, span: .85},
+  {section: 'work', device: 'laptop', screen: 'ag-planning', wide: .78, yaw: -.035, pitch: .015, span: .85},
+  {section: 'work', device: 'laptop', screen: 'ag-timesheet', wide: .78, yaw: .035, pitch: .015, span: .85},
+  {section: 'work', device: 'laptop', screen: 'ag-biometric', wide: .78, yaw: -.035, pitch: .015, span: .85},
+  {section: 'work', device: 'laptop', screen: 'ag-performance', wide: .78, yaw: .035, pitch: .015, span: .85},
+  {section: 'work', device: 'laptop', screen: 'ag-invoices', wide: .78, yaw: -.035, pitch: .015, span: .85},
+  {section: 'work', device: 'laptop', screen: 'ag-studio', wide: .78, yaw: .035, pitch: .015, span: 1.5},
 
-  {section: 'payroll', device: 'laptop', screen: 'payroll', yaw: .28, pitch: .1, span: 1.05},
-  {section: 'payroll', device: 'laptop', screen: 'payroll-cycle', wide: true, yaw: -.12, pitch: .05, span: .85},
-  {section: 'payroll', device: 'laptop', screen: 'payroll-approve', focus: [220, 202, 440, 376], yaw: .15, pitch: .04, span: .95},
-  {section: 'payroll', device: 'laptop', screen: 'payroll-payslips', wide: true, yaw: -.11, pitch: .05, span: .85},
-  {section: 'payroll', device: 'laptop', screen: 'payroll-bank', wide: true, yaw: .12, pitch: .04, span: 2.6},
+  {section: 'payroll', device: 'laptop', screen: 'payroll', wide: .72, yaw: .09, pitch: .03, span: 1.05},
+  {section: 'payroll', device: 'laptop', screen: 'payroll-cycle', wide: .78, yaw: -.035, pitch: .015, span: .85},
+  {section: 'payroll', device: 'laptop', screen: 'payroll-approve', focus: [220, 202, 440, 376], yaw: .07, pitch: .02, span: .95},
+  {section: 'payroll', device: 'laptop', screen: 'payroll-payslips', wide: .78, yaw: -.035, pitch: .015, span: .85},
+  {section: 'payroll', device: 'laptop', screen: 'payroll-bank', wide: .78, yaw: .035, pitch: .015, span: 2.6},
 
   {section: 'ag-mobile', device: 'phone', screen: 'apk-timesheet', yaw: .42, pitch: .1, span: 1.2},
   {section: 'ag-mobile', device: 'phone', screen: 'apk-timesheet', focus: [14, 528, 796, 846], yaw: -.18, pitch: .05, span: 1.1},

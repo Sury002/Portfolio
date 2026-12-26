@@ -15,10 +15,12 @@ uniform vec2 size;          // mesh size in world units
 uniform float glass,change,codeMix,dim,radius,opacity,edge,scan,power,island;
 varying vec2 vUv;varying vec3 eye;
 
-// Four rotated samples of a sharper mip level. One sample is either blurred or shimmers on small text.
+// Four rotated samples of a sharper mip level, then a light sharpen against the blurrier one.
+// A single sample is either blurred or shimmers on small text.
 vec3 crisp(sampler2D tex,vec2 uv,vec2 dx,vec2 dy){
-  return .25*(texture2D(tex,uv+.125*dx+.375*dy,-1.2).rgb+texture2D(tex,uv-.125*dx-.375*dy,-1.2).rgb
+  vec3 c=.25*(texture2D(tex,uv+.125*dx+.375*dy,-1.2).rgb+texture2D(tex,uv-.125*dx-.375*dy,-1.2).rgb
     +texture2D(tex,uv+.375*dx-.125*dy,-1.2).rgb+texture2D(tex,uv-.375*dx+.125*dy,-1.2).rgb);
+  return clamp(c+.4*(c-texture2D(tex,uv,.8).rgb),0.,1.);
 }
 
 // Receipt reading: a light passes over the bill and the fields fill in behind it.
