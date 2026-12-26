@@ -3,11 +3,12 @@
 const fs = require('fs'), path = require('path');
 const at = (...p) => path.join(__dirname, ...p);
 const detail = ['wall-near', 'wall-far', 'ao', 'grain', 'leather', 'smudge', 'speckle', 'pages'];
-const names = ['desk', 'desk-rough', 'ag-shell', 'ag', 'ag-projects', 'ag-biometric', 'ag-planning', 'ag-timesheet', 'ag-performance',
+// Screens are 2560 px wide here; the 4K originals in Assets/projects open from "View screen".
+const names = ['ag-projects', 'ag-overview', 'ag-biometric', 'ag-planning', 'ag-timesheet', 'ag-performance',
   'ag-invoices', 'ag-studio', 'payroll', 'payroll-approve',
   'payroll-payslips', 'payroll-cycle', 'payroll-bank', 'apk-timesheet', 'apk-entry', 'apk-bills'];
 const inline = dir => n => [n, 'data:image/webp;base64,' + fs.readFileSync(at(dir, n + '.webp')).toString('base64')];
-const images = Object.fromEntries([...names.map(inline('Assets/projects')), ...detail.map(inline('build'))]);
+const images = Object.fromEntries([...['desk', 'desk-rough'].map(inline('Assets/projects')), ...names.map(inline('build/screens')), ...detail.map(inline('build'))]);
 const model = trim(fs.readFileSync(at('build/studio.glb'))).toString('base64');
 fs.writeFileSync(at('Assets/studio-assets.js'), 'window.studioAssets=' + JSON.stringify({model, images}) + ';');
 require('esbuild').buildSync({entryPoints: [at('src/main.mjs')], bundle: true, minify: true, format: 'iife', target: 'es2022', outfile: at('Assets/studio.js'), logLevel: 'info'});

@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import KEYS from '../build/keys.json';
-import {STOPS, stopIndex, clamp, mix, smooth, glide} from './stops.mjs';
+import {STOPS, SCREENS, stopIndex, clamp, mix, smooth, glide} from './stops.mjs';
 import {display} from './display.mjs';
 import {editor, keyFor, TOTAL} from './editor.mjs';
 import {snake} from './snake.mjs';
@@ -26,13 +26,14 @@ export async function studio(canvas, assets) {
 
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const textures = {};
+  const small = Math.min(innerWidth, innerHeight) < 700 && matchMedia('(pointer: coarse)').matches; // phones: less memory
   const [gltf] = await Promise.all([
     new GLTFLoader().parseAsync(bytes(assets.model), ''),
     ...Object.entries(assets.images).map(async ([name, src]) => {
       const image = new Image();
       image.src = src;
       await image.decode();
-      const t = textures[name] = new T.Texture(image);
+      const t = textures[name] = new T.Texture(SCREENS[name] && small ? half(image) : image);
       t.colorSpace = DATA.has(name) ? T.NoColorSpace : T.SRGBColorSpace;
       if (name === 'ao') t.flipY = false;
       if (TILED.has(name)) t.wrapS = t.wrapT = T.RepeatWrapping;
@@ -500,6 +501,14 @@ export async function studio(canvas, assets) {
   }
 }
 
+function half(image) {
+  const c = document.createElement('canvas');
+  c.width = image.width / 2; c.height = image.height / 2;
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(image, 0, 0, c.width, c.height);
+  return c;
+}
 let falloffTexture;
 function falloff() {
   if (falloffTexture) return falloffTexture;

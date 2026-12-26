@@ -1,13 +1,12 @@
 // Every place the camera rests. `section` is the id of the copy shown there.
 //
 // Fixed shots give a camera position and target. Device shots give the area of the
-// screen to frame, in that screenshot's own pixels, and the camera works out the rest.
-//   scroll   how far the page inside the device is scrolled (pixels)
+// screen to frame, in the units of SCREENS below (not image pixels), and the camera works out the rest.
 //   focus    [x, y, width, height] of the feature
 //   wide     fill more of the view with the whole screen
 //   span     scroll distance to the next stop, in viewport heights
 export const SCREENS = {
-  ag: {width: 1740, height: 3544, shell: true},
+  'ag-overview': {width: 2160, height: 1350},
   'ag-projects': {width: 2160, height: 1350},
   'ag-biometric': {width: 2160, height: 1350},
   'ag-planning': {width: 2160, height: 1350},
@@ -15,11 +14,11 @@ export const SCREENS = {
   'ag-performance': {width: 2160, height: 1350},
   'ag-invoices': {width: 2160, height: 1350},
   'ag-studio': {width: 2160, height: 1350},
-  payroll: {width: 1490, height: 931},
+  payroll: {width: 1440, height: 900},
   'payroll-approve': {width: 1160, height: 725},
   'payroll-payslips': {width: 1160, height: 725},
   'payroll-bank': {width: 1160, height: 725},
-  'payroll-cycle': {width: 1160, height: 900},
+  'payroll-cycle': {width: 1160, height: 725},
   'apk-timesheet': {width: 824, height: 1780},
   'apk-entry': {width: 824, height: 1780},
   'apk-bills': {width: 824, height: 1780},
@@ -31,7 +30,7 @@ export const STOPS = [
   {section: 'stack', span: 2.1},
 
   {section: 'work', device: 'laptop', screen: 'ag-projects', yaw: -.3, pitch: .1, span: 1.05},
-  {section: 'work', device: 'laptop', screen: 'ag', wide: true, yaw: .12, pitch: .05, span: .85},
+  {section: 'work', device: 'laptop', screen: 'ag-overview', wide: true, yaw: .12, pitch: .05, span: .85},
   {section: 'work', device: 'laptop', screen: 'ag-planning', wide: true, yaw: -.12, pitch: .04, span: .85},
   {section: 'work', device: 'laptop', screen: 'ag-timesheet', wide: true, yaw: .11, pitch: .06, span: .85},
   {section: 'work', device: 'laptop', screen: 'ag-biometric', wide: true, yaw: -.12, pitch: .05, span: .85},
@@ -41,7 +40,7 @@ export const STOPS = [
 
   {section: 'payroll', device: 'laptop', screen: 'payroll', yaw: .28, pitch: .1, span: 1.05},
   {section: 'payroll', device: 'laptop', screen: 'payroll-cycle', wide: true, yaw: -.12, pitch: .05, span: .85},
-  {section: 'payroll', device: 'laptop', screen: 'payroll-approve', focus: [220, 192, 440, 396], yaw: .15, pitch: .04, span: .95},
+  {section: 'payroll', device: 'laptop', screen: 'payroll-approve', focus: [220, 202, 440, 376], yaw: .15, pitch: .04, span: .95},
   {section: 'payroll', device: 'laptop', screen: 'payroll-payslips', wide: true, yaw: -.11, pitch: .05, span: .85},
   {section: 'payroll', device: 'laptop', screen: 'payroll-bank', wide: true, yaw: .12, pitch: .04, span: 2.6},
 

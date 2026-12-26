@@ -110,7 +110,7 @@ function arrive(i) {
     b.setAttribute('aria-current', j === feature);
   });
   sections[s].classList.toggle('detail', feature >= 0 && features[s].length > 0);
-  if (root.contains('flat')) STOPS[i].screen ? $('#fallback').src = `Assets/projects/${STOPS[i].screen === 'ag' ? 'ag-overview' : STOPS[i].screen}.webp` : $('#fallback').removeAttribute('src');
+  if (root.contains('flat')) STOPS[i].screen ? $('#fallback').src = `Assets/projects/${STOPS[i].screen}.webp` : $('#fallback').removeAttribute('src');
   const next = STOPS[i + 1];
   $('#next').href = '#' + (next ? next.section : 'intro');
   $('#next span').textContent = next ? '↓' : '↑';
@@ -312,13 +312,12 @@ document.querySelectorAll('[data-cert]').forEach(b => b.onclick = () => {
 
 document.querySelectorAll('.inspect').forEach(button => button.onclick = () => {
   const stop = STOPS[stopNow];
-  const name = stop.screen === 'ag' ? 'ag-overview' : stop.screen;
-  const url = `Assets/projects/${name}.webp`;
+  const url = `Assets/projects/${stop.screen}.webp`; // the 4K original
   const {width, height} = SCREENS[stop.screen];
   const img = viewer.querySelector('img');
   img.src = url;
   img.alt = viewer.querySelector('span').textContent = button.dataset.alt;
-  img.classList.toggle('tall', height > width && name !== 'ag-overview');
+  img.classList.toggle('tall', height > width);
   viewer.querySelector('a').href = url;
   viewer.showModal();
 });

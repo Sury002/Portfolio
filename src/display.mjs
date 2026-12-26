@@ -1,4 +1,4 @@
-// The laptop and phone displays: scrolls inside a page, slides between pages,
+// The laptop and phone displays: slides between pages,
 // and dims everything except the feature being shown.
 import * as T from 'three';
 import {SCREENS} from './stops.mjs';
@@ -7,14 +7,19 @@ const vertexShader = `uniform vec2 size;varying vec2 vUv;varying vec3 eye;
 void main(){vUv=uv;eye=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-position;eye.xy*=size;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 
 const fragmentShader = `
-uniform sampler2D pageA,pageB,shell,code;
-uniform vec4 viewA,viewB;   // scroll, visible fraction, has shell, has the receipt
+uniform sampler2D pageA,pageB,code;
+uniform vec4 viewA,viewB;   // scroll, visible fraction, unused, has the receipt
 uniform vec4 focus;         // centre and half size, 0..1 from the top left
 uniform vec4 sub;           // part of the display this mesh shows
 uniform vec2 size;          // mesh size in world units
 uniform float glass,change,codeMix,dim,radius,opacity,edge,scan,power,island;
 varying vec2 vUv;varying vec3 eye;
-const vec2 SHELL=vec2(420./2160.,370./1350.);
+
+// Four rotated samples of a sharper mip level. One sample is either blurred or shimmers on small text.
+vec3 crisp(sampler2D tex,vec2 uv,vec2 dx,vec2 dy){
+  return .25*(texture2D(tex,uv+.125*dx+.375*dy,-1.2).rgb+texture2D(tex,uv-.125*dx-.375*dy,-1.2).rgb
+    +texture2D(tex,uv+.375*dx-.125*dy,-1.2).rgb+texture2D(tex,uv-.375*dx+.125*dy,-1.2).rgb);
+}
 
 // Receipt reading: a light passes over the bill and the fields fill in behind it.
 // m is in the page's own pixels, so it stays put while the page slides.
@@ -32,11 +37,12 @@ vec3 receipt(vec3 c,vec2 m){
   return c;
 }
 
-vec4 page(sampler2D tex,vec4 view,vec2 p){
-  vec2 m=view.z>.5?(p-SHELL)/(1.-SHELL):p;
-  vec4 frame=texture2D(shell,vec2(p.x,1.-p.y),-.6),body=texture2D(tex,vec2(m.x,1.-(view.x+m.y*view.y)),-.6);
-  if(view.w>.5)body.rgb=receipt(body.rgb,vec2(m.x,view.x+m.y*view.y)*vec2(824.,1780.));
-  return view.z>.5&&(p.x<SHELL.x||p.y<SHELL.y)?frame:body;
+vec3 page(sampler2D tex,vec4 view,vec2 p){
+  vec2 uv=vec2(p.x,1.-(view.x+p.y*view.y)),flip=vec2(1.,-view.y);
+  vec2 q=sub.xy+vec2(vUv.x,1.-vUv.y)*sub.zw; // smooth across the seam between two pages
+  vec3 c=crisp(tex,uv,dFdx(q)*flip,dFdy(q)*flip);
+  if(view.w>.5)c=receipt(c,vec2(p.x,1.-uv.y)*vec2(824.,1780.));
+  return c;
 }
 float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 
@@ -45,12 +51,12 @@ void main(){
   vec2 p=sub.xy+q*sub.zw;
   float line=1.-change;
   vec3 c;
-  if(change<=0.)c=page(pageA,viewA,p).rgb;
-  else if(p.y>line)c=page(pageB,viewB,vec2(p.x,p.y-line)).rgb;
+  if(change<=0.)c=page(pageA,viewA,p);
+  else if(p.y>line)c=page(pageB,viewB,vec2(p.x,p.y-line));
   else{
     // The outgoing page sinks back and darkens under the incoming one.
     vec2 back=(p-vec2(.5,0.))/(1.-.08*change)+vec2(.5,change*.12);
-    c=page(pageA,viewA,clamp(back,0.,1.)).rgb*(1.-.7*change)*(1.-.35*smoothstep(line-.1,line,p.y));
+    c=page(pageA,viewA,clamp(back,0.,1.))*(1.-.7*change)*(1.-.35*smoothstep(line-.1,line,p.y));
   }
   if(codeMix>0.)c=mix(c,texture2D(code,vec2(p.x,1.-p.y),-.6).rgb,codeMix);
   float d=box((p-focus.xy)*size/sub.zw,focus.zw*size/sub.zw,.05);
@@ -76,7 +82,7 @@ void main(){
 
 export function display(width, height, {radius, textures, island = 0}) {
   const uniforms = {
-    pageA: {value: null}, pageB: {value: null}, shell: {value: textures['ag-shell'] ?? null}, code: {value: null},
+    pageA: {value: null}, pageB: {value: null}, code: {value: null},
     viewA: {value: new T.Vector4(0, 1)}, viewB: {value: new T.Vector4(0, 1)},
     focus: {value: new T.Vector4(.5, .5, 1, 1)}, sub: {value: new T.Vector4(0, 0, 1, 1)}, size: {value: new T.Vector2(width, height)},
     change: {value: 0}, codeMix: {value: 0}, dim: {value: 0}, radius: {value: radius}, opacity: {value: 1}, edge: {value: 0},
@@ -88,7 +94,6 @@ export function display(width, height, {radius, textures, island = 0}) {
 
   // The feature itself, lifted off the display towards the viewer.
   const cardUniforms = T.UniformsUtils.clone(uniforms);
-  cardUniforms.shell.value = uniforms.shell.value;
   cardUniforms.radius.value = .045;
   cardUniforms.edge.value = 1;
   cardUniforms.island.value = 0;
@@ -102,15 +107,13 @@ export function display(width, height, {radius, textures, island = 0}) {
   // Pixels in a screenshot -> 0..1 on the display.
   const aspect = width / height;
   function place(stop) {
-    const s = SCREENS[stop.screen], view = new T.Vector4(0, 1, s.shell ? 1 : 0, stop.screen === 'apk-bills' ? 1 : 0);
-    const [sx, sy] = s.shell ? [420 / 2160, 370 / 1350] : [0, 0];
-    const visible = s.shell ? 980 : Math.min(s.height, s.width / aspect);
+    const s = SCREENS[stop.screen], view = new T.Vector4(0, 1, 0, stop.screen === 'apk-bills' ? 1 : 0);
+    const visible = Math.min(s.height, s.width / aspect);
     view.x = (stop.scroll ?? 0) / s.height;
     view.y = visible / s.height;
     const [x, y, w, h] = stop.focus ?? [0, 0, 0, 0];
     const rect = stop.focus && {
-      x: sx + x / s.width * (1 - sx), y: sy + (y - (stop.scroll ?? 0)) / visible * (1 - sy),
-      w: w / s.width * (1 - sx), h: h / visible * (1 - sy),
+      x: x / s.width, y: (y - (stop.scroll ?? 0)) / visible, w: w / s.width, h: h / visible,
     };
     return {view, rect, texture: textures[stop.screen]};
   }
