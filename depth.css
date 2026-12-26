@@ -198,6 +198,7 @@ dialog::backdrop{background:#02040acf;backdrop-filter:blur(13px)}
  .flat #fallback[src]{inset:auto 5vw 12svh;max-width:90vw;max-height:38svh}
 }
 @media(max-width:360px){.meter span{width:1.5vw}.meter{gap:3px}}
+@media(max-height:740px) and (max-aspect-ratio:1/1),(max-height:480px){.fan{display:none}} /* short phones: the button still opens them, and the portrait stays clear */
 @media(max-height:560px) and (orientation:landscape){
  header,footer{height:14vh}
  h1{font-size:18vh}h2,.project h2{font-size:9vh}
