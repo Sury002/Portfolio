@@ -2,10 +2,9 @@
   "name": "surya-portfolio",
   "private": true,
   "scripts": {
-    "build": "npm run build:css && npm run build:js",
-    "build:css": "tailwindcss -i ./tailwind.input.css -o ./tailwind.generated.css --minify",
-    "build:js": "node build.js",
-    "build:studio": "node build-studio.cjs"
+    "build": "node build-studio.cjs && node publish.cjs",
+    "build:studio": "node build-studio.cjs",
+    "dist": "node publish.cjs"
   },
   "devDependencies": {
     "@babel/standalone": "7.28.5",

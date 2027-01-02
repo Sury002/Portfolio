@@ -13,13 +13,13 @@
 
 <header>
   <a href="#intro" class="logo" aria-label="Surya K home">Surya<span>.</span></a>
-  <nav><a href="#experience">Experience</a><a href="#work">Projects</a><a href="#education">About</a></nav>
+  <nav><a href="#experience">Experience</a><a href="#work">Work</a><a href="#education">About</a></nav>
   <a class="talk" href="#contact">Get in touch ↗</a>
 </header>
 <div class="visual">
 <div class="portrait"><img src="Assets/Surya-hero.png" alt="Surya K"></div>
 <div class="stage"><canvas aria-hidden="true"></canvas><div class="shade"></div></div>
-<img id="fallback" alt="">
+<div id="fallback" aria-hidden="true"></div>
 </div>
 <canvas class="crawl" hidden aria-hidden="true"></canvas>
 <div class="veil"></div>
@@ -52,50 +52,71 @@
     </div>
     
   </section>
-  <section id="work" class="project">
+  <section id="work" class="story">
     <div class="copy">
-      <small>01 / AG · ERP & reporting</small>
-      <h2>Accounts Guru<span>.</span></h2>
-      <p>An ERP that teams at Ideal Tech Labs use to run projects, people and accounts. I build its reports and screens.</p>
+      <small>01 / Payments · Reliability</small>
+      <h2>Paid once<span>.</span></h2>
+      <p>When a bank doesn’t answer, sending again could pay everyone twice. I built the salary payment flow to stop, ask, and only then move on.</p>
       <ol class="features">
-        <li><button>Project dashboard</button><div><p>Budget, spend, hours and profit for one project, on a single page.</p></div></li>
-        <li><button>Resource planning</button><div><p>Who is planned, busy or on leave across the year, grouped by manager.</p></div></li>
-        <li><button>Timesheets</button><div><p>A month of logged work, coloured by status, with leave and holidays.</p></div></li>
-        <li><button>Biometric entries</button><div><p>Punches turned into in and out times, hours worked and attendance.</p></div></li>
-        <li><button>Performance reviews</button><div><p>Review cycles from self review to final rating, with a due date for each person.</p></div></li>
-        <li><button>Invoices</button><div><p>Every invoice with its customer, status and value, ready to filter and export.</p></div></li>
-        <li><button>Template Studio</button><div><p>A visual editor for invoices and letters, with live data fields and PDF export.</p></div></li>
+        <li><button>Approved and sent</button><div><p>One approved batch, one request to the bank.</p></div></li>
+        <li><button>The reply goes missing</button><div><p>Did the bank get it or not? From our side, both look the same.</p></div></li>
+        <li><button>Nothing is sent twice</button><div><p>The payment is marked unconfirmed, and sending is blocked.</p></div></li>
+        <li><button>Ask, then settle</button><div><p>If the bank has it, record it. If it never arrived, it’s safe to send again.</p></div></li>
       </ol>
-      <button class="cta inspect" data-alt="Accounts Guru">View screen <b>↗</b></button><span class="hint">Drag to look around</span>
+      <div class="controls"><div class="pick" role="group" aria-label="Where does it break?"><span class="ask">Where does it break?</span><div><button data-cut="there">Going there</button><button data-cut="back">Coming back</button></div></div></div>
+      <div class="acts"><button class="cta" data-notes="work">Engineering notes <b>↗</b></button><button class="resume replay" data-labels="Replay|Replay|Try sending again|Replay">↻ <span>Replay</span></button></div>
+      <output class="sr" aria-live="polite"></output>
+      <template data-title="Paid once"><dl><div><dt>The problem</dt><dd>A lost request and a lost reply look identical to the sender. Treating silence as failure invites a second payment. Treating it as success hides one that never happened.</dd></div><div><dt>Decision</dt><dd>“No answer” is its own state, next to accepted and refused. A payment leaves it only when the bank confirms, when the bank can recognise a repeat of the same request, or when a person has checked.</dd></div><div><dt>Constraint</dt><dd>The database setup had no multi-record transactions. So every change only goes through if the payment is still in the state I last saw, and a failed write is settled by reading the record back.</dd></div><div><dt>Trade-off</dt><dd>Some payments wait for a person. I chose a short delay over a wrong payment.</dd></div></dl><p class="skills">Node.js · MongoDB · API design · Failure handling</p></template>
     </div>
+    <div class="hint"><u>Illustration with </u>made-up data<i> · Drag to look around</i></div>
   </section>
-  <section id="payroll" class="project">
+  <section id="speed" class="story">
     <div class="copy">
-      <small>02 / Multi-tenant HR & payroll</small>
-      <h2>Payroll<span>.</span></h2>
-      <p>I worked on the monthly payroll run, from salary components and attendance to payslips.</p>
+      <small>02 / Performance · Data</small>
+      <h2>Less waiting<span>.</span></h2>
+      <p>Two slow moments with two different causes. One sent too much. The other asked too often.</p>
       <ol class="features">
-        <li><button>Payroll cycle</button><div><p>Every stage of the month, from attendance to filing, with its owner and progress.</p></div></li>
-        <li><button>Checks before approval</button><div><p>Flags large pay changes, leavers and missing salaries before anything is locked.</p></div></li>
-        <li><button>Payslips</button><div><p>Generates payslips for the whole month, with amounts hidden until they are needed.</p></div></li>
-        <li><button>Bank reconciliation</button><div><p>Matches the bank statement to the salaries paid and marks what differs.</p></div></li>
+        <li><button>Send less</button><div><p>Compression cut the main file from 13.2 MB to 3.4 MB on staging, and its download from 6.3 s to 3.2 s.</p></div></li>
+        <li><button>Ask once</button><div><p>A ledger list searched for every linked entry separately. I grouped those lookups and made sure they use an index.</p></div></li>
       </ol>
-      <button class="cta inspect" data-alt="Payroll">View screen <b>↗</b></button><span class="hint">Drag to look around</span>
+      <div class="controls"><label class="pick" data-beats="1"><span>Ledger size</span><input type="range" data-range="rows" min="100" max="2000" step="100" value="400"></label></div>
+      <div class="acts"><button class="cta" data-notes="speed">Engineering notes <b>↗</b></button><button class="resume replay" data-labels="Race again|Replay">↻ <span>Replay</span></button></div>
+      <output class="sr" aria-live="polite"></output>
+      <template data-title="Less waiting"><dl><div><dt>Measured</dt><dd>One file, one run, on a staging server. The file shrank by 74%, but the wait only halved, because size is only part of a wait. The ledger numbers are an illustration, not a measurement.</dd></div><div><dt>Also changed</dt><dd>Screens are now compiled during the build, not in each visitor’s browser. That is a separate gain from the smaller download.</dd></div><div><dt>Root cause</dt><dd>The list looked up the parent of every linked entry on its own. The index that made this fast existed for some clients but not for all.</dd></div><div><dt>Decision</dt><dd>Group the lookups into one query for each type of parent, and have the system make sure of its indexes at start-up, so a new client can’t miss them.</dd></div></dl><p class="skills">Angular build · Compression · MongoDB indexes · Query design</p></template>
     </div>
+    <div class="hint"><span data-beats="0">Measured <u>once, </u>on <u>a </u>staging<u> server</u></span><span data-beats="1"><u>Illustration with </u>made-up data</span><i> · Drag to look around</i></div>
   </section>
-  <section id="ag-mobile" class="project">
+  <section id="rules" class="story">
     <div class="copy">
-      <small>03 / Flutter · Timesheets & expenses</small>
-      <h2>AG APK<span>.</span></h2>
-      <p>I built the mobile side of AG, so people can log hours and claim expenses from their phone.</p>
+      <small>03 / Business rules · Data safety</small>
+      <h2>Rules that hold<span>.</span></h2>
+      <p>Every organisation works out pay its own way, and some people are exceptions. I made the rule a setting, and made the exceptions safe.</p>
       <ol class="features">
-        <li><button>Timesheet</button><div><p>The day’s tasks on a timeline, with the gaps and total hours in view.</p></div></li>
-        <li><button>New entry</button><div><p>Log a task with its dates, times and duration, with optional location sharing.</p></div></li>
-        <li><button>Receipts that fill themselves in</button><div><p>Gemini OCR reads the amount and currency from a photo of the bill and suggests the expense type.</p></div></li>
-        <li><button>Batch claims</button><div><p>Add several bills at once and set their account and payment method together.</p></div></li>
+        <li><button>Same pay, two policies</button><div><p>Take unpaid days off before deductions, or after. Each organisation chooses.</p></div></li>
+        <li><button>Exceptions survive a save</button><div><p>Saving one screen used to overwrite a correction made on another. Now each save writes only the fields it owns.</p></div></li>
       </ol>
-      <button class="cta inspect" data-alt="AG APK">View screen <b>↗</b></button><span class="hint">Drag to look around</span>
+      <div class="controls"><div class="pick" role="group" aria-label="Organisation" data-beats="0"><span>Organisation</span><div><button data-policy="0">A</button><button data-policy="1">B</button></div></div><label class="pick" data-beats="0"><span>Unpaid days</span><input type="range" data-range="days" min="0" max="5" step="1" value="2"></label><div class="pick" role="group" aria-label="Save" data-beats="1"><span>Save</span><div><button data-play="before">Before</button><button data-play="after">After</button></div></div></div>
+      <div class="acts"><button class="cta" data-notes="rules">Engineering notes <b>↗</b></button><button class="resume replay" data-labels="Replay|Replay">↻ <span>Replay</span></button></div>
+      <output class="sr" aria-live="polite"></output>
+      <template data-title="Rules that hold"><dl><div><dt>Decision</dt><dd>Make the method a setting for each organisation, and keep the existing method as the default, so nobody’s pay changed without them choosing it.</dd></div><div><dt>The overwritten correction</dt><dd>A save sent back the whole record. It didn’t carry corrections made on another screen, so they were wiped.</dd></div><div><dt>Second look</dt><dd>My first fix kept the correction, but could still restore an old copy if two saves overlapped. The final version never touches that field, and the tests replay both orders.</dd></div><div><dt>Trade-off</dt><dd>More options mean more combinations to test. I kept it to two clear policies, not an open formula.</dd></div></dl><p class="skills">Domain modelling · Node.js · Concurrent updates · Regression tests</p></template>
     </div>
+    <div class="hint"><u>Illustration with </u>made-up data<i> · Drag to look around</i></div>
+  </section>
+  <section id="receipts" class="story">
+    <div class="copy">
+      <small>04 / Mobile · Applied AI</small>
+      <h2>Read, then checked<span>.</span></h2>
+      <p>In a Flutter app, I used Gemini to read receipts. The model suggests. The code decides what to accept.</p>
+      <ol class="features">
+        <li><button>From photo to fields</button><div><p>The photo is shrunk on the phone, then read into an amount, a date and a currency.</p></div></li>
+        <li><button>Doubt the answer</button><div><p>If the suggested expense type isn’t on the allowed list, it stays blank for the person to choose.</p></div></li>
+      </ol>
+      <div class="controls"><div class="pick" role="group" aria-label="Receipt"><span>Receipt</span><div><button data-smudged="0">Clear</button><button data-smudged="1">Smudged</button></div></div><button class="more" data-beats="1" data-notes="more">More work ↗</button></div>
+      <div class="acts"><button class="cta" data-notes="receipts">Engineering notes <b>↗</b></button><button class="resume replay" data-labels="Scan again|Replay">↻ <span>Replay</span></button></div>
+      <output class="sr" aria-live="polite"></output>
+      <template data-title="Read, then checked"><dl><div><dt>Decision</dt><dd>Ask for a few named fields, not free text, so every answer can be checked. A value the model can’t read comes back empty, not invented.</dd></div><div><dt>Constraint</dt><dd>A receipt only has to be readable, not beautiful. Photos are made smaller on the phone before they are sent.</dd></div><div><dt>Later</dt><dd>The web version I added afterwards also checks the amount, date and currency before filling them in.</dd></div><div><dt>Trade-off</dt><dd>A blank field costs a tap. A wrong one costs a correction later.</dd></div></dl><p class="skills">Flutter · Dart · Gemini · Structured output · Input checking</p></template>
+    </div>
+    <div class="hint"><u>Illustration with </u>made-up data<i> · Drag to look around</i></div>
   </section>
   <section id="lab">
     <div class="copy">
@@ -147,15 +168,16 @@
 </main>
 <footer>
   <a id="next" href="#experience"><span>↓</span><b>Scroll to explore</b></a>
-  <button id="chapters" aria-haspopup="dialog"><i>01</i><span class="meter"></span>09</button>
+  <button id="chapters" aria-haspopup="dialog"><i>01</i><span class="meter"></span><span class="count"></span></button>
   <div class="settings"><button id="motion"></button><button id="menu">Chapters <span>☷</span></button></div>
 </footer>
 <dialog id="chapter-list" aria-label="Portfolio chapters"><div class="dialogTop">Chapters <button aria-label="Close chapters">×</button></div><div class="tiles"></div></dialog>
-<dialog id="viewer" aria-label="Application screenshot">
-  <div class="dialogTop"><span></span><button aria-label="Close screenshot">×</button></div>
-  <a target="_blank"><img alt=""></a>
-  <div class="note">Demo data · Select the image to open it at full size.</div>
+<dialog id="notes" aria-labelledby="notes-title">
+  <div class="dialogTop"><span>Engineering notes</span><button aria-label="Close notes">×</button></div>
+  <h3 id="notes-title"></h3>
+  <div class="notes"></div>
 </dialog>
+<template id="more" data-title="More engineering work"><dl><div><dt>Attendance, from device to inbox</dt><dd>Punches from attendance devices become working hours, reports and scheduled emails. Built with a teammate.</dd></div><div><dt>A shared component library</dt><dd>Tables, forms, dialogs and charts with written usage rules, used across two products.</dd></div><div><dt>Each organisation’s data kept apart</dt><dd>Every request is tied to the signed-in user’s organisation on the server, not to what the browser says.</dd></div><div><dt>New clients without manual setup</dt><dd>A new client’s database, roles and menus are created automatically.</dd></div><div><dt>Records that survive a half-failed save</dt><dd>Payments shared across several bills stay correct if a save stops halfway, or if two people act at once.</dd></div><div><dt>Tests that use the product</dt><dd>Automated end-to-end and security tests run through real workflows before a release.</dd></div></dl></template>
 <dialog id="certificates" aria-label="Certificates">
   <div class="dialogTop">Certificates · GUVI <button aria-label="Close certificates">×</button></div>
   <div class="certs"><a target="_blank"><img alt=""></a><ol><li><button data-file="FullStack">Full-stack development<small>Nov 2024 – May 2025</small></button></li><li><button data-file="Frontend">HTML, CSS and Tailwind<small>May 2025</small></button></li><li><button data-file="JS_Basics">JavaScript basics<small>May 2025</small></button></li><li><button data-file="JS_Advanced">Advanced JavaScript<small>May 2025</small></button></li><li><button data-file="React">React<small>May 2025</small></button></li><li><button data-file="Node">Node.js<small>May 2025</small></button></li><li><button data-file="Database">Databases<small>May 2025</small></button></li><li><button data-file="TypeScript">TypeScript<small>Aug 2025</small></button></li></ol></div>

@@ -1,9 +1,10 @@
 // The code editor on the laptop, drawn to a canvas as it is typed.
-import * as T from 'three';
+import {live} from './display.mjs';
 
 const LINES = [
   ['const projects = [', '#c7b2ff'],
-  ["  'Accounts Guru', 'Payroll', 'AG APK'", '#9be3c1'],
+  ["  'Paid once', 'Less waiting',", '#9be3c1'],
+  ["  'Rules that hold', 'Read, then checked'", '#9be3c1'],
   ['];', '#d7e3f3'], [''],
   ['export default function Work() {', '#99cfff'],
   ['  return projects.map(name => (', '#cfacff'],
@@ -24,9 +25,7 @@ export function editor() {
   canvas.width = 1408;
   canvas.height = 880;
   const c = canvas.getContext('2d');
-  const texture = new T.CanvasTexture(canvas);
-  texture.colorSpace = T.SRGBColorSpace;
-  texture.anisotropy = 8;
+  const texture = live(canvas);
   let previous = -1;
   const label = (str, x, y, size, color, font = 'Consolas,Menlo,monospace') => {
     c.fillStyle = color;
@@ -55,7 +54,7 @@ export function editor() {
     label('◇  Work.jsx    ×', 296, 97, 22, '#a9d3ff');
     let remaining = n;
     LINES.forEach(([str, color], i) => {
-      const y = 180 + 52 * i, active = remaining >= 0 && remaining <= str.length;
+      const y = 176 + 50 * i, active = remaining >= 0 && remaining <= str.length;
       if (active) rect(272, y - 36, 1136, 52, '#121a2c');
       label(String(i + 1), 306, y, 23, active ? '#9fb2d6' : '#3d4a66');
       if (remaining < 0) return;
@@ -68,7 +67,7 @@ export function editor() {
     label('TERMINAL', 304, 730, 19, '#7f91b3');
     const done = n >= TOTAL;
     label('› npm run dev', 304, 772, 24, '#e6edff');
-    if (done) label('✓ Ready · 3 projects loaded', 304, 810, 24, '#6fe6b4');
+    if (done) label('✓ Ready · 4 stories loaded', 304, 810, 24, '#6fe6b4');
     rect(0, 848, 1408, 32, '#2450b8');
     label('⑂ main', 20, 871, 19, '#fff');
     label('UTF-8    JavaScript JSX', 1130, 871, 19, '#fff');

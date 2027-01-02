@@ -39,7 +39,8 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 .veil.down{--iris:-15%;transition:--iris .32s cubic-bezier(.6,0,.8,.4)}
 #fallback{display:none}
 .flat .stage{display:none}
-.flat #fallback[src]{display:block;position:fixed;inset:0 5vw 0 auto;margin:auto;max-width:47vw;max-height:64svh;border-radius:14px}
+.flat #fallback{display:grid;place-items:center;position:fixed;inset:0 4vw 0 auto;width:52vw;pointer-events:none}
+#fallback canvas{max-width:100%;max-height:72svh;border-radius:14px;border:1px solid var(--line)}
 
 section{position:fixed;inset:0;display:flex;align-items:center;padding:0 var(--pad);pointer-events:none}
 section:not(:first-child){visibility:hidden}
@@ -72,9 +73,10 @@ p{color:#b9c0cc;line-height:1.55;font-size:clamp(16px,1.3vw,21px);max-width:27em
 .journey li:nth-child(-n+2):before{left:auto;right:-6px;top:calc(.8em - 6px)}
 .journey li:nth-child(2):before{top:calc(3.1em - 6px)}
 
-/* Projects: the list on the left follows the camera. */
-.project h2{font-size:min(4.9vw,10vh);white-space:nowrap}
-.project>.copy>p{margin-bottom:1.3em}
+/* Stories: the list on the left follows the camera. */
+.story h2{font-size:min(4.9vw,10vh)}
+.story>.copy>p{margin-bottom:1.1em;max-height:9em;overflow:hidden;transition:max-height .55s cubic-bezier(.2,.7,.2,1),margin .55s cubic-bezier(.2,.7,.2,1),opacity .35s}
+.story.detail>.copy>p{max-height:0;margin-bottom:0;opacity:0} /* the introduction folds away after the first scene */
 .features{list-style:none;margin:0 0 28px;padding:0;border-left:1px solid var(--line)}
 .features li{position:relative;padding-left:24px}
 .features li:before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:2px;background:linear-gradient(#8db4ff,#3b6dff);transform:scaleY(0);transform-origin:top;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
@@ -82,23 +84,38 @@ p{color:#b9c0cc;line-height:1.55;font-size:clamp(16px,1.3vw,21px);max-width:27em
 .features li.past:before{opacity:.45}
 .features button{display:block;width:100%;padding:9px 0;text-align:left;color:#8d97a9;font-size:clamp(15px,1.2vw,19px);font-weight:520;letter-spacing:-.012em;transition:color .35s}
 .features button:hover{color:#dbe6ff}
-.features .on button,.project:not(.detail) .features button{color:#fff}
-.project:not(.detail) .features button:not(:hover){color:#c6cedb}
+.features .on button{color:#fff}
 .features div{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s cubic-bezier(.2,.7,.2,1),opacity .4s}
 .features .on div{grid-template-rows:1fr;opacity:1}
 .features div p{overflow:hidden;margin:0;font-size:clamp(14px,1.08vw,17px);max-width:25em}
 .features div p:after{content:"";display:block;height:10px}
-/* AG has the longest list: its introduction folds away once a feature is in view. */
-#work .features button{padding:min(7px,.8vh) 0}
-#work>.copy>p{max-height:7em;overflow:hidden;transition:max-height .55s cubic-bezier(.2,.7,.2,1),margin .55s cubic-bezier(.2,.7,.2,1),opacity .35s}
-#work.detail>.copy>p{max-height:0;margin-bottom:0;opacity:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts>*{white-space:nowrap}.acts .resume{margin:0}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;min-height:38px;margin:0 0 20px}
+.story{flex-direction:column;align-items:flex-start;justify-content:center}
+.story .copy{width:33vw}#work .copy{width:28.5vw} /* clear of the phone */
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:#c9d3e6;white-space:nowrap}
+.pick>div{display:flex;padding:3px;border:1px solid var(--line);border-radius:30px;background:#ffffff0a}
+.pick button{padding:6px 15px;border-radius:30px;color:#aab4c6;font-weight:550;transition:background .25s,color .25s}
+.pick button:hover{color:#fff}.pick button[aria-pressed=true]{background:#3b6dff;color:#fff}
+.pick input{width:min(150px,11vw);height:28px;margin:0;accent-color:#6999ff;cursor:pointer}
+.more{padding-bottom:3px;border-bottom:1px solid #ffffff45;font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-height:760px) and (min-width:761px){
- #work h2{font-size:min(4.4vw,8.4vh);margin-top:.18em}
- #work .features{margin-bottom:16px}#work .features button{padding:3px 0;font-size:15px}
- #work .features div p{font-size:14px;line-height:1.35}#work .cta{padding:11px 20px}
+ .story h2{font-size:min(4.4vw,8.4vh);margin-top:.18em}
+ .story .features{margin-bottom:12px}.story .features button{padding:4px 0;font-size:15px}
+ .story .features div p{font-size:14px;line-height:1.35}.story .controls{margin-bottom:10px;gap:5px 26px}
+ .story :is(.cta,.resume){padding:11px 20px}.hint{margin-top:12px}
 }
-.hint{display:inline-block;margin-left:18px;color:#8d97a9;font-size:13px}
-body:not(.can-drag) .hint{opacity:0}.hint{transition:opacity .4s}
+/* Short laptop windows, such as a small screen at 150%. */
+@media(max-height:660px) and (min-width:761px){
+ .story small{font-size:11px}.story h2{margin:.27em 0 .22em -.04em}
+ .story>.copy>p{font-size:15px;line-height:1.42;margin-bottom:.8em}
+ .story .features{margin-bottom:9px}.story .features button{padding:2px 0}.story .features div p{font-size:13.5px}.story .features div p:after{height:6px}
+ .story .controls{min-height:0;margin-bottom:9px}.pick{font-size:13px;gap:6px 10px}.pick button{padding:4px 12px}
+ .story :is(.cta,.resume){padding:9px 15px;font-size:14px}.hint{margin-top:9px;font-size:12px}
+}
+.hint{margin-top:16px;color:#8d97a9;font-size:13px}.hint u{text-decoration:none}.hint i{font-style:normal;transition:opacity .4s}
+body:not(.can-drag) .hint i{opacity:0}
 
 .play{display:flex;align-items:center;gap:16px}
 #score{font:500 14px Consolas,Menlo,monospace;color:#8ef0c0}
@@ -118,14 +135,16 @@ footer,footer button{font:500 11px Consolas,Menlo,monospace;text-transform:upper
 #menu span{font-size:17px;vertical-align:middle}
 #motion{color:#b1bacb;border-right:1px solid #ffffff44;padding-right:15px}
 
-dialog{width:min(960px,94vw);max-height:90svh;background:#090c13;border:1px solid #ffffff25;border-radius:18px;padding:24px;color:#fff}
+dialog{width:min(1040px,94vw);max-height:90svh;background:#090c13;border:1px solid #ffffff25;border-radius:18px;padding:24px;color:#fff}
 dialog::backdrop{background:#02040acf;backdrop-filter:blur(13px)}
 .dialogTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;font:500 12px Consolas,Menlo,monospace;text-transform:uppercase;letter-spacing:.13em}
 .dialogTop button{font:28px Arial}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .tiles a{display:flex;align-items:end;padding:15px;gap:10px;background:linear-gradient(#02040933,#020409e8),var(--image) top/cover;border-radius:8px;height:min(20vh,168px);border:1px solid #ffffff19}
+.tiles .drawn{background:linear-gradient(#02040900 25%,#020409f2 68%),var(--image) top/cover}
 .tiles a:hover{border-color:var(--blue)}
 .tiles i{color:#9ab9ff;font:12px Consolas,monospace}
+.tiles small{display:block;margin-bottom:3px;color:#9ab9ff;font-size:10.5px}.tiles small:before{display:none}
 .fan{display:flex;margin:0 0 34px;padding-left:2px}
 .fan button{width:88px;flex:none;margin-right:-42px;border-radius:5px;overflow:hidden;box-shadow:0 6px 18px #000a;transform:rotate(calc((var(--i) - 3.5)*1.4deg)) translateY(calc((var(--i) - 3.5)*(var(--i) - 3.5)*.5px));transition:transform .3s,margin .3s}
 .fan button:hover,.fan button:focus-visible{transform:translateY(-10px) scale(1.12);z-index:1}
@@ -138,9 +157,11 @@ dialog::backdrop{background:#02040acf;backdrop-filter:blur(13px)}
 .certs small{margin:0;color:#8793a8;font-size:12px;letter-spacing:.04em;text-transform:none}.certs small:before{display:none}
 .certs button[aria-current=true]{border-color:var(--blue);color:#fff}
 
-#viewer{width:min(95vw,1320px);overscroll-behavior:contain}
-#viewer img{display:block;margin:auto;max-width:100%;max-height:68svh;border-radius:8px}
-.note{color:#abb8cf;font-size:13px;text-align:center;margin-top:16px}
+#notes{width:min(94vw,820px);padding:28px 34px 34px;overscroll-behavior:contain}
+#notes h3{margin:6px 0 18px;font-size:clamp(28px,3.4vw,42px);font-weight:640;letter-spacing:-.05em;line-height:1.05}
+.notes dl{margin:0}.notes dl div{display:grid;grid-template-columns:180px 1fr;gap:22px;padding:15px 0;border-top:1px solid var(--line)}
+.notes dt{font-weight:600;line-height:1.4}.notes dd{margin:0;color:#c3cbd8;line-height:1.55}
+.skills{margin:0;padding-top:17px;border-top:1px solid var(--line);font:500 13px/1.6 Consolas,Menlo,monospace;color:#9ab9ff;max-width:none}
 
 /* Opening: the name starts out of focus. See src/opening.mjs. */
 .reel{display:none}
@@ -171,18 +192,19 @@ dialog::backdrop{background:#02040acf;backdrop-filter:blur(13px)}
  .copy,#intro .copy{width:100%}
  small{font-size:10px;gap:10px}small:before{width:22px}
  h1{font-size:min(21vw,11vh)}
- h2,.project h2{font-size:min(12.5vw,6.6vh);margin:.22em 0 .24em -.04em}
+ h2,.story h2{font-size:min(12.5vw,6.6vh);margin:.22em 0 .24em -.04em}
  #experience br{display:none}
  p{font-size:clamp(14px,1.85svh,18px);line-height:1.42;margin-bottom:1.1em}
  .cta,.resume{padding:12px 18px;font-size:13px;gap:8px}.resume{margin-left:4px}
  /* On a phone only the feature in view is written out. */
  .features{margin-bottom:14px}
  .features button{padding:3px 0;font-size:14px}.features li{padding-left:16px}
- #work .features button{padding:3px 0}
- #work:not(.detail) .features{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;border-left:0}
- #work:not(.detail) .features li{padding-left:0}
- .detail>.copy>p{display:none}
- .hint{display:none}
+ .controls{gap:8px 16px;min-height:0;margin-bottom:12px}.pick{font-size:13px;gap:9px}.pick button{padding:6px 12px}.pick input{width:74px}:is(.story,#work) .copy{width:100%}
+ .story{justify-content:flex-start}.hint :is(i,u){display:none}.hint{position:absolute;margin:0;right:var(--pad);top:12svh;line-height:1.1;font-size:12px;color:#aab4c6} /* beside the small heading */
+ .hint:first-letter{text-transform:uppercase}
+ .story:not(.detail) .features{display:none}#receipts h2{font-size:min(9.4vw,6.6vh);white-space:nowrap}
+ .more{font-size:13px}
+ #notes{padding:18px 20px 22px}.notes dl div{grid-template-columns:1fr;gap:3px;padding:12px 0}
  .links{gap:7px 22px;font-size:14px;margin-top:14px}
  .pad{position:fixed;right:var(--pad);bottom:12svh;margin:0}
  .journey{width:min(100vw,47svh);right:50%;margin-right:max(-50vw,-23.5svh);bottom:9svh;transform:translateX(7vw)}
@@ -195,14 +217,26 @@ dialog::backdrop{background:#02040acf;backdrop-filter:blur(13px)}
  .tiles{grid-template-columns:1fr 1fr}.tiles a{font-size:13px;padding:9px;height:14svh}
  dialog{padding:15px}
  .certs{grid-template-columns:1fr;gap:12px}.certs ol{display:grid;grid-template-columns:1fr 1fr}.certs li button{padding:8px 10px;font-size:14px}.fan{margin-bottom:26px}.fan button{width:70px;margin-right:-32px}
- .flat #fallback[src]{inset:auto 5vw 12svh;max-width:90vw;max-height:38svh}
+ .flat #fallback{inset:auto 5vw 12svh;width:90vw}#fallback canvas{max-height:42svh}
 }
+@media(max-height:740px) and (max-aspect-ratio:1/1){.story .features li:not(.on),.ask{display:none}.story .features{margin-bottom:8px}.story :is(.cta,.resume){padding:11px 14px;font-size:12.5px}}
+@media(max-width:420px){.story small{letter-spacing:.06em;gap:7px}.story small:before{width:13px}} /* room for the note beside it */
 @media(max-width:360px){.meter span{width:1.5vw}.meter{gap:3px}}
 @media(max-height:740px) and (max-aspect-ratio:1/1),(max-height:480px){.fan{display:none}} /* short phones: the button still opens them, and the portrait stays clear */
 @media(max-height:560px) and (orientation:landscape){
  header,footer{height:14vh}
- h1{font-size:18vh}h2,.project h2{font-size:9vh}
+ h1{font-size:18vh}h2,.story h2{font-size:9vh}
  p,.features div p{font-size:13px;margin-bottom:8px;line-height:1.3}
  .features{margin-bottom:10px}.features button{padding:2px 0;font-size:13px}
  .cta,.resume,.talk{font-size:12px;padding:8px 14px}
+ /* A phone on its side: only the scene in view is written out. */
+ .story small,.hint i,.story:not(.detail) .features,.story .features li:not(.on){display:none}
+ .story h2{margin-top:0;white-space:nowrap;font-size:8.4vh}.story .controls{min-height:0;margin-bottom:8px;gap:4px 14px}.story :is(.cta,.resume){padding:7px 11px;font-size:11.5px;gap:7px}
+ .story .acts{flex-wrap:nowrap;gap:6px}#receipts h2{font-size:7vh}.ask{display:none}
+ .pick,.more{font-size:12px}.pick button{padding:3px 10px}.pick input{height:20px}.hint{margin-top:6px;font-size:11px}
+}
+@media(max-width:800px) and (min-aspect-ratio:1/1){#next b{display:none}} /* no room beside the chapter counter */
+@media(max-width:1100px) and (min-aspect-ratio:1/1) and (min-height:561px){
+ .story>.copy>p{font-size:15px}.story .features{margin-bottom:12px}.story .features button{padding:4px 0}.story .features div p{font-size:13.5px;line-height:1.35}
+ .story .controls{margin-bottom:12px;gap:8px 16px}.story :is(.cta,.resume){padding:10px 15px;font-size:13px}.pick button{padding:5px 11px}
 }

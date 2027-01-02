@@ -2,18 +2,22 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import KEYS from '../build/keys.json';
-import {STOPS, SCREENS, stopIndex, clamp, mix, smooth, glide} from './stops.mjs';
-import {display} from './display.mjs';
+import {STOPS, stopIndex, clamp, mix, smooth, glide} from './stops.mjs';
+import {display, live} from './display.mjs';
+import {signal} from './signal.mjs';
+import {view as payment} from './stories/paid.mjs';
+import {PANEL, panelIn} from './stories/read.mjs';
 import {editor, keyFor, TOTAL} from './editor.mjs';
 import {snake} from './snake.mjs';
 
 const FLOOR = -1.165;
-const LAB = stopIndex('lab'), PHONE = stopIndex('ag-mobile'), WORK = stopIndex('work'), EDU = stopIndex('education'), SCAN = STOPS.findIndex(s => s.scan);
+const LAB = stopIndex('lab'), PHONE = stopIndex('receipts'), WORK = stopIndex('work'), SPEED = stopIndex('speed'), EDU = stopIndex('education');
 
 const DATA = new Set(['desk-rough', 'ao', 'grain', 'leather', 'smudge']);
 const TILED = new Set(['grain', 'leather', 'smudge', 'speckle', 'pages']);
 
-export async function studio(canvas, assets) {
+// `tale` plays the stories and owns the pictures shown on both displays; see stories/index.mjs.
+export async function studio(canvas, assets, tale) {
   const renderer = new T.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.06;
@@ -26,14 +30,13 @@ export async function studio(canvas, assets) {
 
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const textures = {};
-  const small = Math.min(innerWidth, innerHeight) < 700 && matchMedia('(pointer: coarse)').matches; // phones: less memory
   const [gltf] = await Promise.all([
     new GLTFLoader().parseAsync(bytes(assets.model), ''),
     ...Object.entries(assets.images).map(async ([name, src]) => {
       const image = new Image();
       image.src = src;
       await image.decode();
-      const t = textures[name] = new T.Texture(SCREENS[name] && small ? half(image) : image);
+      const t = textures[name] = new T.Texture(image);
       t.colorSpace = DATA.has(name) ? T.NoColorSpace : T.SRGBColorSpace;
       if (name === 'ao') t.flipY = false;
       if (TILED.has(name)) t.wrapS = t.wrapT = T.RepeatWrapping;
@@ -190,13 +193,48 @@ export async function studio(canvas, assets) {
   const deck = get('deck'), plant = get('plant'), headphones = get('headphones');
 
   const code = editor();
-  const screen = display(4.42, 4.42 / 1.6, {radius: .06, textures});
+  // One texture per picture. It is sent again only after the picture changes, and only if it is on show.
+  const sheets = new Map();
+  function sheet(surface) {
+    if (!sheets.has(surface)) {
+      sheets.set(surface, {t: live(surface.canvas, maxAniso), version: surface.version});
+    }
+    const s = sheets.get(surface);
+    if (s.version !== surface.version) { s.version = surface.version; s.t.needsUpdate = true; }
+    return s.t;
+  }
+  const [paid, , , read] = tale.stories;
+  const screen = display(4.42, 4.42 / 1.6, {radius: .06});
   screen.mesh.position.set(0, 1.545, .0375);
   screen.uniforms.code.value = code.texture;
-  lid.add(screen.mesh, screen.card, screen.drop);
-  const PANEL_W = 1.85, handset = display(PANEL_W, PANEL_W * 1780 / 824, {radius: .25, textures, island: 1});
+  lid.add(screen.mesh);
+  const PANEL_W = 1.85, handset = display(PANEL_W, PANEL_W * 1780 / 824, {radius: .25, island: 1});
   handset.mesh.position.set(0, 0, .1135);
-  phone.add(handset.mesh, handset.card, handset.drop);
+  phone.add(handset.mesh);
+
+  // A card that floats beside the phone while it reads the receipt.
+  const PANEL_SIZE = 2.05;
+  const note = new T.Mesh(new T.PlaneGeometry(PANEL_SIZE, PANEL_SIZE * PANEL.height / PANEL.width), new T.ShaderMaterial({
+    transparent: true, uniforms: {map: {value: sheet(read.surfaces.panel)}, opacity: {value: 1}},
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    // The picture is already in screen colours, so it goes straight through, dimmed like the displays.
+    fragmentShader: 'uniform sampler2D map;uniform float opacity;varying vec2 vUv;void main(){vec4 c=texture2D(map,vec2(vUv.x,1.-vUv.y),-.7);gl_FragColor=vec4(c.rgb*.94,c.a*opacity);}',
+  }));
+  const noteShade = new T.Mesh(new T.PlaneGeometry(PANEL_SIZE * 1.3, PANEL_SIZE * 1.3), new T.MeshBasicMaterial({map: softShadow(), transparent: true, depthWrite: false, toneMapped: false}));
+  noteShade.position.set(.03, -.1, -.05);
+  note.renderOrder = 6; noteShade.renderOrder = 5;
+  note.add(noteShade);
+  phone.add(note);
+  function float(show) {
+    const up = show && panelIn(read);
+    note.visible = up > .01;
+    if (!note.visible) return;
+    note.position.set(mix(.5, 1.98, up), mix(-.1, .05, up), mix(.15, .42, up));
+    note.rotation.y = mix(.5, -.1, up);
+    note.scale.setScalar(mix(.75, 1, up));
+    note.material.uniforms.opacity.value = up * show;
+    noteShade.material.opacity = up * show * .8;
+  }
 
   const game = snake();
   const gamePanel = new T.Mesh(new T.PlaneGeometry(2.86, 2.86 * 15 / 25), new T.MeshBasicMaterial({map: game.texture, toneMapped: false}));
@@ -288,26 +326,37 @@ export async function studio(canvas, assets) {
   dust.frustumCulled = false;
   scene.add(dust);
 
-  const stand = {position: phone.position.clone(), quaternion: phone.quaternion.clone()};
+  const stand = {position: phone.position.clone(), quaternion: phone.quaternion.clone(), scale: phone.scale.clone()};
   // Where the phone ends up in mid-air. The camera frames this, not the phone while it is turning.
+  const wires = signal(falloff());
+  set.add(wires.group);
+  // And where it waits beside the laptop while it stands in for the bank.
+  const beside = new T.Object3D();
+  beside.position.set(-3.86, 1.72, 1.05);
+  beside.rotation.y = .16;
+  beside.scale.setScalar(.56);
   const held = new T.Object3D();
   held.position.set(-3.13, 1.62, 1.35);
   held.rotation.y = .12;
   held.scale.copy(phone.scale);
   set.add(held);
-  let drawnTo = 0, typedAt = null, scanAt = null, shadowKey = '';
+  let drawnTo = 0, typedAt = null, shadowKey = '';
 
   // ------------------------------------------------------------ camera
   const V = (x, y, z) => new T.Vector3(x, y, z);
   const q = new T.Quaternion(), spin = new T.Quaternion(), UP = V(0, 1, 0), RIGHT = V(1, 0, 0);
-  let heldAmount = 0;
+  let heldAmount = 0, bankAmount = 0;
   function posePhone(p) {
+    // Floats up beside the laptop for the first story, if there is room for both.
+    bankAmount = paid.solo ? 0 : glide(WORK - .7, WORK - .12, p) * (1 - glide(SPEED - .85, SPEED - .2, p));
     // Leaves the stand while the camera crosses the desk, turning once to show its back.
     const rise = glide(PHONE - .8, PHONE - .2, p) * (1 - glide(LAB - .9, LAB - .25, p));
     heldAmount = rise;
     const turn = (1 - glide(PHONE - .62, PHONE - .06, p)) * -Math.PI * 2;
-    phone.position.lerpVectors(stand.position, held.position, rise);
-    phone.quaternion.slerpQuaternions(stand.quaternion, held.quaternion, rise);
+    const to = bankAmount ? beside : held, k = bankAmount || rise;
+    phone.position.lerpVectors(stand.position, to.position, k);
+    phone.quaternion.slerpQuaternions(stand.quaternion, to.quaternion, k);
+    phone.scale.lerpVectors(stand.scale, to.scale, k);
     phone.quaternion.premultiply(spin.setFromAxisAngle(UP, turn));
     phone.updateMatrixWorld(true);
   }
@@ -316,19 +365,19 @@ export async function studio(canvas, assets) {
     const s = STOPS[i], narrow = aspect <= 1, half = Math.tan(camera.fov * Math.PI / 360);
     const fit = Math.max(1, 1.12 / aspect);
     if (s.device) {
-      const d = s.device === 'laptop' ? screen : handset, host = s.device === 'laptop' ? lid : held;
-      const {rect} = d.place(s);
-      const full = !rect, r = rect ?? {x: 0, y: 0, w: 1, h: 1};
-      const scale = host.getWorldScale(V()).x;
-      const w = r.w * d.width * scale, h = r.h * d.height * scale;
-      const low = narrow && !full && s.section === 'work'; // the long AG list needs more of a phone's height
-      const room = narrow ? [full ? .96 : .88, full ? .5 : low ? .33 : .4] : s.device === 'phone' ? [.45, full ? .8 : .6] : s.wide ? [.64, s.wide] : [full ? .54 : .465, .64];
-      const distance = Math.max(w / (2 * half * aspect * room[0]), h / (2 * half * room[1])) + (full && !s.wide ? .2 : .12);
-      const target = host.localToWorld(d.local(r.x + r.w / 2, r.y + r.h / 2));
-      host.getWorldQuaternion(q);
+      const pair = s.device === 'pair' && !paid.solo; // narrow windows show both ends on the laptop instead
+      const phoneStop = s.device === 'phone', d = phoneStop ? handset : screen, host = phoneStop ? held : lid;
+      const scale = host.getWorldScale(V()).x, noteToo = phoneStop && !read.solo;
+      // The size of what has to fit, and its centre.
+      const w = pair ? 7 : noteToo ? 4.05 * scale : d.width * scale, h = pair ? 3.1 : d.height * scale;
+      const short = aspect > .52; // a small phone: the words reach further down
+      const room = narrow ? [.98, phoneStop && short ? .44 : .5] : pair ? [.6, .66] : phoneStop ? [.54, .84] : [.555, s.wide ?? .66];
+      const distance = Math.max(w / (2 * half * aspect * room[0]), h / (2 * half * room[1])) + .12;
+      const target = pair ? V(-1, FLOOR + 1.45, -.2) : host.localToWorld(d.local(.5, .5).add(V(noteToo ? 1 : 0, 0, 0)));
+      pair ? q.identity() : host.getWorldQuaternion(q);
       const k = narrow ? .6 : 1;
       const dir = V(0, 0, 1).applyAxisAngle(RIGHT, -s.pitch * k - orbit.y).applyAxisAngle(UP, s.yaw * k + orbit.x).applyQuaternion(q);
-      return {position: dir.multiplyScalar(distance).add(target), target, shift: narrow ? [0, low ? -.5 : -.42] : [s.wide ? (s.wide > .75 ? .37 : .4) : full || s.device === 'phone' ? .46 : .45, full ? -.02 : 0]};
+      return {position: dir.multiplyScalar(distance).add(target), target, shift: narrow ? [0, phoneStop ? short ? -.48 : -.4 : short ? -.47 : -.42] : [pair ? .41 : phoneStop ? .42 : .4, phoneStop ? -.02 : 0]};
     }
     const arrival = fit ** .77;
     switch (s.section) {
@@ -382,26 +431,25 @@ export async function studio(canvas, assets) {
   const heldClose = p => smooth(WORK - .6, WORK, p) * (1 - smooth(LAB - .6, LAB - .1, p));
 
   // ------------------------------------------------------------ displays
-  function displays(p, t, motion) {
-    const i = Math.min(Math.floor(p), STOPS.length - 2), f = p - i, at = Math.round(p);
-    const a = STOPS[i], b = STOPS[i + 1];
-    const lift = 1 - smooth(.06, .34, Math.abs(p - at));
+  function displays(p) {
+    const i = Math.min(Math.floor(p), STOPS.length - 2), f = p - i;
     const change = glide(.2, .8, f);
-    const first = STOPS[WORK], lastLaptop = STOPS[PHONE - 1], firstPhone = STOPS[PHONE], lastPhone = STOPS[LAB - 1];
-    const L = [a.device === 'laptop' ? a : i < WORK ? first : lastLaptop, b.device === 'laptop' ? b : i + 1 < WORK ? first : lastLaptop];
-    const H = [a.device === 'phone' ? a : i < PHONE ? firstPhone : lastPhone, b.device === 'phone' ? b : i + 1 < PHONE ? firstPhone : lastPhone];
-    const on = STOPS[at].device;
-    screen.show(...L, change, {lift: on === 'laptop' ? lift : 0, at: STOPS[at]});
-    // The bill is read once the camera has settled on it, and stays filled in after that.
-    if (p < SCAN - .85) scanAt = null;
-    else if (scanAt === null && p > SCAN - .03) scanAt = p > SCAN + .5 ? -99 : t;
-    const scan = !motion ? 1 : scanAt === null ? 0 : clamp((t - scanAt - .3) / 3.6);
-    handset.show(...H, change, {lift: on === 'phone' ? lift : 0, at: STOPS[at], scan});
+    // Before its stories the laptop shows code, and after them it keeps the last one.
+    const story = n => sheet(tale.stories[clamp(tale.stories.findLastIndex(s => s.first <= n), 0, 2)].surfaces.main);
+    screen.show(story(i), story(i + 1), change);
+    // The phone tells the time, then is the bank, then holds the receipt. It changes to that one out of sight.
+    if (p > SPEED + .5 || (paid.solo && p > SPEED - .5)) handset.show(sheet(read.surfaces.main), null, 0);
+    else if (paid.solo) handset.show(sheet(tale.clock), null, 0);
+    else handset.show(sheet(tale.clock), sheet(paid.surfaces.bank), glide(WORK - .55, WORK - .2, p));
+    sheet(read.surfaces.panel);
+    float(read.solo ? 0 : smooth(PHONE - .3, PHONE - .1, p) * (1 - smooth(LAB - .92, LAB - .7, p)));
+    wires.draw(payment(paid), camera, paid.solo ? 0 : smooth(WORK - .22, WORK - .05, p) * (1 - smooth(SPEED - .9, SPEED - .7, p)));
     screen.uniforms.codeMix.value = 1 - smooth(WORK - .62, WORK - .3, p);
     // The other device's display sleeps down so it does not compete.
-    handset.uniforms.power.value = mix(mix(.5, .12, smooth(WORK - .7, WORK - .2, p)), 1, heldAmount);
-    screen.uniforms.power.value = mix(1, .16, heldAmount) * (1 - .55 * smooth(LAB - .7, LAB, p)) * (1 - .8 * smooth(EDU - .7, EDU - .2, p));
-    return scanAt !== null && scan < 1;
+    const day = smooth(WORK - .62, WORK - .3, p); // the app is light, so it is turned down a little to suit the room
+    handset.uniforms.power.value = mix(mix(.5, .12, smooth(WORK - .7, WORK - .2, p)), mix(1, .84, day), Math.max(heldAmount, bankAmount))
+      * (1 - smooth(SPEED - .5, SPEED - .2, p) * (1 - smooth(PHONE - .9, PHONE - .6, p))); // off while the laptop is being read
+    screen.uniforms.power.value = mix(1, .8, day) * (1 - heldAmount) * (1 - smooth(LAB - .5, LAB - .05, p));
   }
 
   function type(p, t, motion) {
@@ -419,16 +467,18 @@ export async function studio(canvas, assets) {
   const full = () => Math.min(devicePixelRatio, 1.75); // changes with the browser's zoom
   let ratio = full(), resting = false, calmSince = 0;
   // One upload per frame, so the page can be scrolled meanwhile.
-  for (const t of [...Object.values(textures), ...Object.values(tiled)]) {
+  for (const s of tale.stories) tale.paint(s);
+  const drawn = [tale.clock, ...tale.stories.flatMap(s => Object.values(s.surfaces))].map(sheet);
+  for (const t of [...Object.values(textures), ...Object.values(tiled), ...drawn, ...wires.ready()]) {
     renderer.initTexture(t);
     await new Promise(r => setTimeout(r));
   }
   renderer.setSize(320, 180, false);
+  displays(WORK);
   camera.position.set(0, 3, 16); camera.lookAt(0, 0, 0);
   await renderer.compileAsync(scene, camera); // in the background, so the opening keeps moving
   renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
-  screen.card.visible = handset.card.visible = false;
 
   const slow = {sum: 0, count: 0};
   const spot = V();
@@ -469,8 +519,8 @@ export async function studio(canvas, assets) {
       lid.rotation.x = mix(.62, -.24, open);
       posePhone(p);
       set.updateMatrixWorld(true);
-      const scanning = displays(p, t, motion);
       frame(p, aspect, orbit, {x, y, t});
+      displays(p);
       // On a phone the copy sits where these would be.
       plant.visible = headphones.visible = aspect > 1 || p < WORK;
       const lab = smooth(LAB - .5, LAB, p) * (1 - smooth(EDU - .6, EDU - .2, p));
@@ -487,7 +537,7 @@ export async function studio(canvas, assets) {
       const shadows = lid.rotation.x.toFixed(2) + phone.position.y.toFixed(2) + phone.rotation.y.toFixed(1);
       if (shadows !== shadowKey) { shadowKey = shadows; renderer.shadowMap.needsUpdate = true; }
       renderer.render(scene, camera);
-      return {scanning, still: close > .99 && !scanning};
+      return {still: close > .99};
     },
   };
 
@@ -503,13 +553,16 @@ export async function studio(canvas, assets) {
   }
 }
 
-function half(image) {
+let shadowTexture;
+function softShadow() {
+  if (shadowTexture) return shadowTexture;
   const c = document.createElement('canvas');
-  c.width = image.width / 2; c.height = image.height / 2;
+  c.width = c.height = 128;
   const x = c.getContext('2d');
-  x.imageSmoothingQuality = 'high';
-  x.drawImage(image, 0, 0, c.width, c.height);
-  return c;
+  x.filter = 'blur(11px)';
+  x.fillStyle = '#000';
+  x.fillRect(24, 24, 80, 80);
+  return shadowTexture = new T.CanvasTexture(c);
 }
 let falloffTexture;
 function falloff() {

@@ -1,12 +1,14 @@
-import {STOPS, SCREENS, stopIndex, lastIndex, clamp, mix, smooth, glide} from './stops.mjs';
+import {STOPS, stopIndex, lastIndex, clamp, mix, smooth, glide} from './stops.mjs';
 import {studio} from './studio.mjs';
 import {opening, LENS} from './opening.mjs';
 import {crawl} from './crawl.mjs';
+import {tell, rules} from './stories/index.mjs';
 
 const $ = s => document.querySelector(s);
 const sections = [...document.querySelectorAll('section')];
-const titles = ['Introduction', 'Experience', 'Toolkit', 'Accounts Guru', 'Payroll', 'AG APK', 'Playground', 'About me', 'Contact'];
-const tiles = ['Surya-hero.png', 'projects/wall.webp', 'Cert_Node.png', 'projects/ag-projects.webp', 'projects/payroll.webp', 'projects/apk-timesheet.webp', 'Snake Game.png', 'Cert_FullStack.png', 'Surya-hero.png'];
+const titles = ['Introduction', 'Experience', 'Toolkit', 'Paid once', 'Less waiting', 'Rules that hold', 'Read, then checked', 'Playground', 'About me', 'Contact'];
+// Stories have no file: their picture is drawn when the list opens.
+const tiles = ['Surya-hero.png', 'projects/wall.webp', 'Cert_Node.png', '', '', '', '', 'Snake Game.png', 'Cert_FullStack.png', 'Surya-hero.png'];
 const pad = i => String(i + 1).padStart(2, '0');
 const root = document.body.classList;
 const ranges = sections.map(s => [stopIndex(s.id), lastIndex(s.id)]);
@@ -14,12 +16,20 @@ const LAST = STOPS.length - 1;
 const LAB = stopIndex('lab'), EDU = stopIndex('education'), CONTACT = stopIndex('contact');
 
 // ------------------------------------------------------------ chapters
-const dialog = $('#chapter-list'), viewer = $('#viewer'), certs = $('#certificates');
-$('.tiles').innerHTML = sections.map((el, i) => `<a href="#${el.id}" style="--image:url('Assets/${encodeURI(tiles[i])}')"><i>${pad(i)}</i>${titles[i]}</a>`).join('');
+const tale = tell();
+const dialog = $('#chapter-list'), notes = $('#notes'), certs = $('#certificates');
+$('.tiles').innerHTML = sections.map((el, i) => `<a href="#${el.id}"${tiles[i] ? ` style="--image:url('Assets/${encodeURI(tiles[i])}')"` : ' class="drawn"'}><i>${pad(i)}</i><span>${tiles[i] ? '' : '<small>Cause &amp; fix</small>'}${titles[i]}</span></a>`).join('');
 $('.meter').innerHTML = '<span><b></b></span>'.repeat(sections.length);
 const meter = [...document.querySelectorAll('.meter b')];
-$('#chapters').onclick = $('#menu').onclick = () => dialog.showModal();
-for (const d of [dialog, viewer, certs]) {
+$('.count').textContent = pad(sections.length - 1);
+$('#chapters').onclick = $('#menu').onclick = () => {
+  for (const s of tale.stories) {
+    const tile = $(`.tiles a[href="#${s.story.id}"]`);
+    if (!tile.style.length) tile.style.setProperty('--image', `url(${tale.still(s).toDataURL('image/webp', .8)})`);
+  }
+  dialog.showModal();
+};
+for (const d of [dialog, notes, certs]) {
   d.querySelector('.dialogTop button').onclick = () => d.close();
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
 }
@@ -38,7 +48,7 @@ function destination() {
 }
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let motion = !reduced.matches;
+let motion = !reduced.matches, playing = false;
 let progress = destination(), x = 0, y = 0, px = 0, py = 0, t = 0, last = 0, frame, model, current = -1, stopNow = -1, flight = null;
 const orbit = {x: 0, y: 0, tx: 0, ty: 0, grab: null};
 const schedule = () => { frame ||= requestAnimationFrame(render); };
@@ -94,29 +104,37 @@ function chapter(i) {
   sections.forEach((s, j) => { s.inert = j !== i; });
   $('#chapters i').textContent = pad(i);
   $('#chapters').setAttribute('aria-label', titles[i] + ' — Open chapters');
-  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.hash === '#' + sections[i].id || (a.hash === '#work' && i >= 3 && i <= 6)));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.hash === '#' + sections[i].id || (a.hash === '#work' && i >= 3 && i <= 7)));
   if (sections[i].id !== 'lab') model?.game.stop();
 }
 const features = sections.map(s => [...s.querySelectorAll('.features button')]);
-features.forEach((list, i) => list.forEach((b, j) => { b.onclick = () => flyTo(ranges[i][0] + 1 + j); }));
+features.forEach((list, i) => list.forEach((b, j) => { b.onclick = () => flyTo(ranges[i][0] + j); }));
 function arrive(i) {
   stopNow = i;
   const s = sections.findIndex(e => e.id === STOPS[i].section);
   if (s !== current) chapter(s);
-  const feature = i - ranges[s][0] - 1;
+  const feature = i - ranges[s][0];
   features[s].forEach((b, j) => {
     b.parentElement.classList.toggle('on', j === feature);
     b.parentElement.classList.toggle('past', j < feature);
     b.setAttribute('aria-current', j === feature);
   });
-  sections[s].classList.toggle('detail', feature >= 0 && features[s].length > 0);
-  if (root.contains('flat')) STOPS[i].screen ? $('#fallback').src = `Assets/projects/${STOPS[i].screen}.webp` : $('#fallback').removeAttribute('src');
+  sections[s].classList.toggle('detail', feature > 0 && features[s].length > 0);
+  for (const el of sections[s].querySelectorAll('[data-beats]')) el.hidden = !el.dataset.beats.includes(feature);
+  const again = sections[s].querySelector('.replay span');
+  if (again) again.textContent = again.parentElement.dataset.labels.split('|')[feature];
+  flat();
   const next = STOPS[i + 1];
   $('#next').href = '#' + (next ? next.section : 'intro');
   $('#next span').textContent = next ? '↓' : '↑';
-  const label = !next ? 'Back to top' : next.section !== STOPS[i].section ? 'Next: ' + titles[s + 1] : 'Next feature';
+  const label = !next ? 'Back to top' : next.section !== STOPS[i].section ? 'Next: ' + titles[s + 1] : 'Next scene';
   $('#next b').textContent = i ? label : 'Scroll to explore';
   $('#next').setAttribute('aria-label', $('#next b').textContent);
+}
+// Without 3D, the story's own drawing stands on the page.
+function flat() {
+  const s = root.contains('flat') && tale.at(stopNow);
+  $('#fallback').replaceChildren(...s ? [s.surfaces.main.canvas] : []);
 }
 function copy(pos) {
   sections.forEach((s, j) => {
@@ -192,6 +210,8 @@ function render(now) {
   const at = Math.round(pos);
   if (stopNow !== at) arrive(at);
   copy(pos);
+  // Wake-ups after a rest start gently; while something plays, time is real time.
+  playing = tale.update(pos, now, Math.min(raw, playing ? 400 : 16) / 1000, motion, mobile.matches || root.contains('flat'));
 
   const entering = pos < .74, contact = smooth(CONTACT - .62, CONTACT - .2, pos), leave = smooth(EDU - .62, EDU - .1, pos);
   let aspect = viewW / viewH;
@@ -218,7 +238,7 @@ function render(now) {
   journey(pos);
   const moving = flight || progress !== goal || Math.abs(px - x) + Math.abs(py - y) > .001 || orbit.grab || Math.abs(orbit.x) + Math.abs(orbit.y) > .0005;
   const unsharp = model && contact < 1 && !model.resting; // one last frame at full resolution
-  if (moving || unsharp || (motion && model && contact < 1 && pos > .2 && !still)) schedule();
+  if (moving || unsharp || playing || (motion && model && contact < 1 && pos > .2 && !still)) schedule();
 }
 
 // ------------------------------------------------------------ getting around
@@ -242,7 +262,7 @@ function flyTo(i) {
   schedule();
 }
 function open(hash, instant) {
-  const i = stopIndex(hash.slice(1));
+  const id = hash.slice(1), i = stopIndex(['payroll', 'ag-mobile'].includes(id) ? 'work' : id); // those sections are gone
   if (i < 0) return;
   if (dialog.open) dialog.close();
   if (instant) { progress = i; scrollTo(0, scrollFor(i)); schedule(); } else flyTo(i);
@@ -270,7 +290,7 @@ for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventL
 // Drag any device to look around it. Touch keeps its normal scrolling.
 const draggable = () => STOPS[stopNow]?.device || stopNow === LAB;
 addEventListener('pointerdown', e => {
-  if (e.pointerType === 'touch' || e.button || !motion || !model || !draggable() || e.target.closest('a,button,dialog,header,footer')) return;
+  if (e.pointerType === 'touch' || e.button || !motion || !model || !draggable() || e.target.closest('a,button,label,dialog,header,footer')) return;
   orbit.grab = {x: e.clientX, y: e.clientY, ox: orbit.tx, oy: orbit.ty};
   root.add('grabbing');
   e.preventDefault();
@@ -311,17 +331,45 @@ document.querySelectorAll('[data-cert]').forEach(b => b.onclick = () => {
   papers[b.dataset.cert].focus();
 });
 
-document.querySelectorAll('.inspect').forEach(button => button.onclick = () => {
-  const stop = STOPS[stopNow];
-  const url = `Assets/projects/${stop.screen}.webp`; // the 4K original
-  const {width, height} = SCREENS[stop.screen];
-  const img = viewer.querySelector('img');
-  img.src = url;
-  img.alt = viewer.querySelector('span').textContent = button.dataset.alt;
-  img.classList.toggle('tall', height > width);
-  viewer.querySelector('a').href = url;
-  viewer.showModal();
+// ------------------------------------------------------------ story controls
+for (const s of tale.stories) {
+  const el = document.getElementById(s.story.id), press = (key, value) => el.querySelectorAll(`[data-${key}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[key] === String(value)));
+  const tellWhat = (beat = s.beat) => { el.querySelector('output').textContent = s.story.say({...s, beat}); };
+  const scene = n => flyTo(s.first + n);
+  const on = (key, act) => el.querySelectorAll(`[data-${key}]`).forEach(b => b.onclick = () => { const beat = act(b.dataset[key]); light(); tellWhat(beat); schedule(); });
+  function light() {
+    press('cut', s.input.cut);
+    press('policy', s.input.policy);
+    press('smudged', Number(s.input.smudged));
+    press('play', s.t >= rules.HALF ? 'after' : 'before');
+  }
+  s.light = light;
+  on('cut', v => {
+    tale.set(s, 'cut', v);
+    if (s.beat % 2) return tale.replay(s); // the break itself, or how it ends
+    scene(1);
+    return 1;
+  });
+  on('policy', v => tale.set(s, 'policy', Number(v)));
+  on('smudged', v => { tale.set(s, 'smudged', v === '1'); tale.replay(s); });
+  on('play', v => v === 'before' ? tale.play(s, 0, rules.HALF - .01) : tale.play(s, rules.HALF));
+  el.querySelectorAll('[data-range]').forEach(r => r.oninput = () => {
+    if (s.story.id === 'speed') tale.finish(s);
+    tale.set(s, r.dataset.range, Number(r.value));
+    tellWhat(); schedule();
+  });
+  el.querySelector('.replay').onclick = () => { tale.replay(s); tellWhat(); schedule(); };
+  light();
+}
+tale.onChange(s => s.light());
+document.querySelectorAll('[data-notes]').forEach(b => b.onclick = () => {
+  const from = b.dataset.notes === 'more' ? $('#more') : b.closest('section').querySelector('template');
+  $('#notes-title').textContent = from.dataset.title;
+  notes.querySelector('.notes').replaceChildren(from.content.cloneNode(true));
+  notes.showModal();
+  notes.scrollTop = 0;
 });
+document.fonts.load('600 40px Geist').then(() => { tale.redraw(); schedule(); });
 
 // ------------------------------------------------------------ the handheld
 const arrows = {ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right'};
@@ -341,7 +389,7 @@ function handheld(game) {
   };
   pad.querySelectorAll('button').forEach(b => b.onpointerdown = e => { e.preventDefault(); game.turn(b.dataset.turn); });
   addEventListener('keydown', e => {
-    if (!game.playing || dialog.open || viewer.open) return;
+    if (!game.playing || dialog.open || notes.open) return;
     const turn = arrows[e.key] ?? arrows[e.key.toLowerCase()];
     if (turn) { e.preventDefault(); game.turn(turn); }
     if (e.key === 'Escape') game.stop();
@@ -378,7 +426,7 @@ assets.catch(() => {});
   await landed;
   try {
     await assets;
-    model = await studio(live, window.studioAssets);
+    model = await studio(live, window.studioAssets, tale);
     window.studioAssets = null;
     live.animate([{opacity: 0}, {opacity: 1}], 500); // in case someone has already scrolled this far
     handheld(model.game);
@@ -386,6 +434,7 @@ assets.catch(() => {});
   } catch (error) {
     console.warn('3D unavailable', error);
     root.add('flat');
+    flat();
   }
   schedule();
 })();

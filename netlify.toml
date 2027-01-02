@@ -1,0 +1,3 @@
+[build]
+  command = "node publish.cjs"
+  publish = "dist"
